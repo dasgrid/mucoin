@@ -1,0 +1,13 @@
+syntax = "proto3";
+package mucoin.mucoin.v1;
+
+import "amino/amino.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "mucoin/x/mucoin/types";
+
+// Params defines the parameters for the module.
+message Params {
+  option (amino.name) = "mucoin/x/mucoin/Params";
+  option (gogoproto.equal) = true;
+}
