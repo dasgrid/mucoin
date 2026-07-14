@@ -25,6 +25,7 @@ type Keeper struct {
 	RewardSeq       collections.Sequence
 	Reward          collections.Map[uint64, types.Reward]
 	RewardReference collections.Map[string, uint64]
+	RewardByWallet  collections.KeySet[collections.Pair[string, uint64]]
 }
 
 func NewKeeper(
@@ -52,6 +53,15 @@ func NewKeeper(
 		Reward:          collections.NewMap(sb, types.RewardKey, "reward", collections.Uint64Key, codec.CollValue[types.Reward](cdc)),
 		RewardSeq:       collections.NewSequence(sb, types.RewardCountKey, "rewardSequence"),
 		RewardReference: collections.NewMap(sb, types.RewardReferenceKey, "rewardReference", collections.StringKey, collections.Uint64Value),
+		RewardByWallet: collections.NewKeySet(
+			sb,
+			types.RewardByWalletKey,
+			"rewardByWallet",
+			collections.PairKeyCodec(
+				collections.StringKey,
+				collections.Uint64Key,
+			),
+		),
 	}
 	schema, err := sb.Build()
 	if err != nil {

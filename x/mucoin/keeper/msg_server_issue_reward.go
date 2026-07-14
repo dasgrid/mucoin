@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"cosmossdk.io/collections"
 	errorsmod "cosmossdk.io/errors"
 	sdkmath "cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -132,6 +133,13 @@ func (k msgServer) IssueReward(
 
 	if err := k.RewardReference.Set(ctx, reference, id); err != nil {
 		return nil, errorsmod.Wrap(err, "failed to store reward reference")
+	}
+
+	if err := k.RewardByWallet.Set(
+		ctx,
+		collections.Join(wallet, id),
+	); err != nil {
+		return nil, errorsmod.Wrap(err, "failed to store reward wallet index")
 	}
 
 	sdkCtx.EventManager().EmitEvent(

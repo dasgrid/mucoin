@@ -41,6 +41,13 @@ service Query {
   rpc RewardPool(QueryRewardPoolRequest) returns (QueryRewardPoolResponse) {
     option (google.api.http).get = "/mucoin/mucoin/v1/reward_pool";
   }
+
+  // RewardsByWallet queries rewards belonging to a MuCoin wallet.
+  rpc RewardsByWallet(QueryRewardsByWalletRequest)
+      returns (QueryRewardsByWalletResponse) {
+    option (google.api.http).get =
+        "/mucoin/mucoin/v1/rewards/wallet/{wallet}";
+  }
 }
 // QueryParamsRequest is request type for the Query/Params RPC method.
 message QueryParamsRequest {}
@@ -94,4 +101,17 @@ message QueryRewardPoolRequest {}
 message QueryRewardPoolResponse {
   string address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
   cosmos.base.v1beta1.Coin balance = 2 [(gogoproto.nullable) = false];
+}
+
+
+// QueryRewardsByWalletRequest defines a paginated wallet reward query.
+message QueryRewardsByWalletRequest {
+  string wallet = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// QueryRewardsByWalletResponse contains rewards assigned to the wallet.
+message QueryRewardsByWalletResponse {
+  repeated Reward rewards = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }

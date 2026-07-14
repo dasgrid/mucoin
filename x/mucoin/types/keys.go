@@ -22,4 +22,5 @@ var (
 	RewardKey          = collections.NewPrefix("reward/value/")
 	RewardCountKey     = collections.NewPrefix("reward/count/")
 	RewardReferenceKey = collections.NewPrefix("reward/reference/")
+	RewardByWalletKey  = collections.NewPrefix("reward/by_wallet/")
 )

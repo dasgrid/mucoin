@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"cosmossdk.io/collections"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
@@ -92,6 +93,13 @@ func TestIssueRewardSuccess(t *testing.T) {
 	)
 	require.NoError(t, err)
 	require.Equal(t, response.Id, rewardID)
+
+	indexed, err := f.keeper.RewardByWallet.Has(
+		ctx,
+		collections.Join(wallet, response.Id),
+	)
+	require.NoError(t, err)
+	require.True(t, indexed)
 
 	events := sdk.UnwrapSDKContext(ctx).EventManager().Events()
 
