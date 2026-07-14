@@ -1,9 +1,11 @@
 syntax = "proto3";
+
 package mucoin.mucoin.v1;
 
 import "amino/amino.proto";
 import "gogoproto/gogo.proto";
 import "mucoin/mucoin/v1/params.proto";
+import "mucoin/mucoin/v1/reward.proto";
 
 option go_package = "mucoin/x/mucoin/types";
 
@@ -14,4 +16,6 @@ message GenesisState {
     (gogoproto.nullable) = false,
     (amino.dont_omitempty) = true
   ];
+  repeated Reward reward_list = 2 [(gogoproto.nullable) = false];
+  uint64 reward_count = 3;
 }

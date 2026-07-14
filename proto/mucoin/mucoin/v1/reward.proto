@@ -1,0 +1,17 @@
+syntax = "proto3";
+package mucoin.mucoin.v1;
+
+option go_package = "mucoin/x/mucoin/types";
+
+// Reward defines the Reward message.
+message Reward {
+  uint64 id = 1;
+  string wallet = 2;
+  string character = 3;
+  uint64 amount = 4;
+  string reason = 5;
+  string reference = 6;
+  uint64 created_height = 7;
+  int64 created_at = 8;
+  string issuer = 9;
+}

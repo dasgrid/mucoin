@@ -21,8 +21,31 @@ func TestGenesisState_Validate(t *testing.T) {
 		},
 		{
 			desc:     "valid genesis state",
-			genState: &types.GenesisState{},
-			valid:    true,
+			genState: &types.GenesisState{RewardList: []types.Reward{{Id: 0}, {Id: 1}}, RewardCount: 2}, valid: true,
+		}, {
+			desc: "duplicated reward",
+			genState: &types.GenesisState{
+				RewardList: []types.Reward{
+					{
+						Id: 0,
+					},
+					{
+						Id: 0,
+					},
+				},
+			},
+			valid: false,
+		}, {
+			desc: "invalid reward count",
+			genState: &types.GenesisState{
+				RewardList: []types.Reward{
+					{
+						Id: 1,
+					},
+				},
+				RewardCount: 0,
+			},
+			valid: false,
 		},
 	}
 	for _, tc := range tests {
