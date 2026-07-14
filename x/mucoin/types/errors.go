@@ -13,4 +13,5 @@ var (
 	ErrInvalidReason      = errorsmod.Register(ModuleName, 1106, "invalid reward reason")
 	ErrInvalidReference   = errorsmod.Register(ModuleName, 1107, "invalid reward reference")
 	ErrDuplicateReference = errorsmod.Register(ModuleName, 1108, "reward reference already exists")
+	ErrInsufficientFunds  = errorsmod.Register(ModuleName, 1109, "insufficient reward pool funds")
 )
