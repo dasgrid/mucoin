@@ -27,6 +27,13 @@ service Query {
   rpc ListReward(QueryAllRewardRequest) returns (QueryAllRewardResponse) {
     option (google.api.http).get = "/mucoin/mucoin/v1/reward";
   }
+
+  // GetRewardByReference queries a reward by its unique external reference.
+  rpc GetRewardByReference(QueryGetRewardByReferenceRequest)
+      returns (QueryGetRewardByReferenceResponse) {
+    option (google.api.http).get =
+        "/mucoin/mucoin/v1/reward/reference/{reference}";
+  }
 }
 // QueryParamsRequest is request type for the Query/Params RPC method.
 message QueryParamsRequest {}
@@ -59,4 +66,15 @@ message QueryAllRewardRequest {
 message QueryAllRewardResponse {
   repeated Reward reward = 1 [(gogoproto.nullable) = false];
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+
+// QueryGetRewardByReferenceRequest defines the request for a reward reference.
+message QueryGetRewardByReferenceRequest {
+  string reference = 1;
+}
+
+// QueryGetRewardByReferenceResponse defines the response for a reward reference.
+message QueryGetRewardByReferenceResponse {
+  Reward reward = 1 [(gogoproto.nullable) = false];
 }

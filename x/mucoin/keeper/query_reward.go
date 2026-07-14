@@ -3,6 +3,7 @@ package keeper
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"mucoin/x/mucoin/types"
 
@@ -49,4 +50,40 @@ func (q queryServer) GetReward(ctx context.Context, req *types.QueryGetRewardReq
 	}
 
 	return &types.QueryGetRewardResponse{Reward: reward}, nil
+}
+
+func (q queryServer) GetRewardByReference(
+	ctx context.Context,
+	req *types.QueryGetRewardByReferenceRequest,
+) (*types.QueryGetRewardByReferenceResponse, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid request")
+	}
+
+	reference := strings.TrimSpace(req.Reference)
+	if reference == "" {
+		return nil, status.Error(codes.InvalidArgument, "reference is required")
+	}
+
+	rewardID, err := q.k.RewardReference.Get(ctx, reference)
+	if err != nil {
+		if errors.Is(err, collections.ErrNotFound) {
+			return nil, sdkerrors.ErrKeyNotFound
+		}
+
+		return nil, status.Error(codes.Internal, "internal error")
+	}
+
+	reward, err := q.k.Reward.Get(ctx, rewardID)
+	if err != nil {
+		if errors.Is(err, collections.ErrNotFound) {
+			return nil, sdkerrors.ErrKeyNotFound
+		}
+
+		return nil, status.Error(codes.Internal, "internal error")
+	}
+
+	return &types.QueryGetRewardByReferenceResponse{
+		Reward: reward,
+	}, nil
 }
