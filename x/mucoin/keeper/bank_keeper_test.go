@@ -10,15 +10,16 @@ type mockBankKeeper struct {
 	moduleName string
 	recipient  sdk.AccAddress
 	coins      sdk.Coins
+	spendable  sdk.Coins
 	err        error
 	calls      int
 }
 
 func (m *mockBankKeeper) SpendableCoins(
-	context.Context,
-	sdk.AccAddress,
+	_ context.Context,
+	_ sdk.AccAddress,
 ) sdk.Coins {
-	return nil
+	return m.spendable
 }
 
 func (m *mockBankKeeper) SendCoinsFromModuleToAccount(

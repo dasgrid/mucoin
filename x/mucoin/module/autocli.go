@@ -23,6 +23,11 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Short:     "List all reward",
 				},
 				{
+					RpcMethod: "RewardPool",
+					Use:       "reward-pool",
+					Short:     "Shows the reward pool address and available balance",
+				},
+				{
 					RpcMethod:      "GetReward",
 					Use:            "get-reward [id]",
 					Short:          "Gets a reward by id",

@@ -3,6 +3,8 @@ syntax = "proto3";
 package mucoin.mucoin.v1;
 
 import "amino/amino.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos_proto/cosmos.proto";
 import "cosmos/base/query/v1beta1/pagination.proto";
 import "gogoproto/gogo.proto";
 import "google/api/annotations.proto";
@@ -33,6 +35,11 @@ service Query {
       returns (QueryGetRewardByReferenceResponse) {
     option (google.api.http).get =
         "/mucoin/mucoin/v1/reward/reference/{reference}";
+  }
+
+  // RewardPool queries the module reward pool address and available balance.
+  rpc RewardPool(QueryRewardPoolRequest) returns (QueryRewardPoolResponse) {
+    option (google.api.http).get = "/mucoin/mucoin/v1/reward_pool";
   }
 }
 // QueryParamsRequest is request type for the Query/Params RPC method.
@@ -77,4 +84,14 @@ message QueryGetRewardByReferenceRequest {
 // QueryGetRewardByReferenceResponse defines the response for a reward reference.
 message QueryGetRewardByReferenceResponse {
   Reward reward = 1 [(gogoproto.nullable) = false];
+}
+
+
+// QueryRewardPoolRequest defines the reward pool query request.
+message QueryRewardPoolRequest {}
+
+// QueryRewardPoolResponse contains the reward pool address and balance.
+message QueryRewardPoolResponse {
+  string address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.v1beta1.Coin balance = 2 [(gogoproto.nullable) = false];
 }
