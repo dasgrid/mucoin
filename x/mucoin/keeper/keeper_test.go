@@ -25,6 +25,13 @@ type fixture struct {
 }
 
 func initFixture(t *testing.T) *fixture {
+	return initFixtureWithBankKeeper(t, nil)
+}
+
+func initFixtureWithBankKeeper(
+	t *testing.T,
+	bankKeeper types.BankKeeper,
+) *fixture {
 	t.Helper()
 
 	encCfg := moduletestutil.MakeTestEncodingConfig(module.AppModule{})
@@ -40,7 +47,7 @@ func initFixture(t *testing.T) *fixture {
 		storeService,
 		encCfg.Codec,
 		addressCodec,
-		nil,
+		bankKeeper,
 		authority,
 	)
 

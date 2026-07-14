@@ -2,6 +2,7 @@ package keeper_test
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 	"time"
 
@@ -41,7 +42,8 @@ func validIssueRewardMsg(issuer, wallet string) *types.MsgIssueReward {
 }
 
 func TestIssueRewardSuccess(t *testing.T) {
-	f := initFixture(t)
+	bankKeeper := &mockBankKeeper{}
+	f := initFixtureWithBankKeeper(t, bankKeeper)
 	ms := keeper.NewMsgServerImpl(f.keeper)
 
 	issuer := testAddress(t, f, 1)
@@ -61,6 +63,15 @@ func TestIssueRewardSuccess(t *testing.T) {
 	)
 	require.NoError(t, err)
 	require.Equal(t, uint64(0), response.Id)
+
+	require.Equal(t, 1, bankKeeper.calls)
+	require.Equal(t, types.ModuleName, bankKeeper.moduleName)
+	require.Equal(t, wallet, bankKeeper.recipient.String())
+	require.Equal(
+		t,
+		sdk.NewCoins(sdk.NewInt64Coin("umuc", 1000000)),
+		bankKeeper.coins,
+	)
 
 	reward, err := f.keeper.Reward.Get(ctx, response.Id)
 	require.NoError(t, err)
@@ -96,7 +107,8 @@ func TestIssueRewardSuccess(t *testing.T) {
 }
 
 func TestIssueRewardSequentialIDs(t *testing.T) {
-	f := initFixture(t)
+	bankKeeper := &mockBankKeeper{}
+	f := initFixtureWithBankKeeper(t, bankKeeper)
 	ms := keeper.NewMsgServerImpl(f.keeper)
 
 	issuer := testAddress(t, f, 3)
@@ -125,7 +137,8 @@ func TestIssueRewardSequentialIDs(t *testing.T) {
 }
 
 func TestIssueRewardDuplicateReference(t *testing.T) {
-	f := initFixture(t)
+	bankKeeper := &mockBankKeeper{}
+	f := initFixtureWithBankKeeper(t, bankKeeper)
 	ms := keeper.NewMsgServerImpl(f.keeper)
 
 	issuer := testAddress(t, f, 5)
@@ -274,4 +287,42 @@ func TestIssueRewardValidation(t *testing.T) {
 			require.ErrorIs(t, err, tc.expected)
 		})
 	}
+}
+
+func TestIssueRewardInsufficientFunds(t *testing.T) {
+	bankKeeper := &mockBankKeeper{
+		err: errors.New("insufficient funds"),
+	}
+
+	f := initFixtureWithBankKeeper(t, bankKeeper)
+	ms := keeper.NewMsgServerImpl(f.keeper)
+
+	issuer := testAddress(t, f, 14)
+	wallet := testAddress(t, f, 15)
+
+	require.NoError(
+		t,
+		f.keeper.Params.Set(f.ctx, types.NewParams(issuer)),
+	)
+
+	ctx := sdk.WrapSDKContext(testBlockContext(f))
+	msg := validIssueRewardMsg(issuer, wallet)
+	msg.Reference = "insufficient-funds-0001"
+
+	_, err := ms.IssueReward(ctx, msg)
+	require.ErrorIs(t, err, types.ErrInsufficientFunds)
+	require.Equal(t, 1, bankKeeper.calls)
+
+	exists, err := f.keeper.RewardReference.Has(
+		ctx,
+		msg.Reference,
+	)
+	require.NoError(t, err)
+	require.False(t, exists)
+
+	rewards, err := f.keeper.Reward.Iterate(ctx, nil)
+	require.NoError(t, err)
+	defer rewards.Close()
+
+	require.False(t, rewards.Valid())
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	errorsmod "cosmossdk.io/errors"
+	sdkmath "cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"mucoin/x/mucoin/types"
@@ -86,6 +87,24 @@ func (k msgServer) IssueReward(
 	}
 	if exists {
 		return nil, types.ErrDuplicateReference
+	}
+
+	rewardCoins := sdk.NewCoins(
+		sdk.NewCoin("umuc", sdkmath.NewIntFromUint64(msg.Amount)),
+	)
+
+	recipientAddress, err := sdk.AccAddressFromBech32(wallet)
+	if err != nil {
+		return nil, errorsmod.Wrap(types.ErrInvalidWallet, err.Error())
+	}
+
+	if err := k.bankKeeper.SendCoinsFromModuleToAccount(
+		ctx,
+		types.ModuleName,
+		recipientAddress,
+		rewardCoins,
+	); err != nil {
+		return nil, errorsmod.Wrap(types.ErrInsufficientFunds, err.Error())
 	}
 
 	id, err := k.RewardSeq.Next(ctx)
