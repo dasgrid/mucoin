@@ -1,12 +1,16 @@
 package types
 
-// DONTCOVER
+import errorsmod "cosmossdk.io/errors"
 
-import (
-	"cosmossdk.io/errors"
-)
-
-// x/mucoin module sentinel errors
+// Errores propios del módulo x/mucoin.
 var (
-	ErrInvalidSigner = errors.Register(ModuleName, 1100, "expected gov account as only signer for proposal message")
+	ErrInvalidSigner      = errorsmod.Register(ModuleName, 1100, "invalid signer")
+	ErrUnauthorizedIssuer = errorsmod.Register(ModuleName, 1101, "unauthorized reward issuer")
+	ErrIssuerDisabled     = errorsmod.Register(ModuleName, 1102, "reward issuance is disabled")
+	ErrInvalidWallet      = errorsmod.Register(ModuleName, 1103, "invalid reward wallet")
+	ErrInvalidAmount      = errorsmod.Register(ModuleName, 1104, "reward amount must be greater than zero")
+	ErrInvalidCharacter   = errorsmod.Register(ModuleName, 1105, "invalid character")
+	ErrInvalidReason      = errorsmod.Register(ModuleName, 1106, "invalid reward reason")
+	ErrInvalidReference   = errorsmod.Register(ModuleName, 1107, "invalid reward reference")
+	ErrDuplicateReference = errorsmod.Register(ModuleName, 1108, "reward reference already exists")
 )

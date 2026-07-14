@@ -17,3 +17,9 @@ const (
 
 // ParamsKey is the prefix to retrieve all Params
 var ParamsKey = collections.NewPrefix("p_mucoin")
+
+var (
+	RewardKey          = collections.NewPrefix("reward/value/")
+	RewardCountKey     = collections.NewPrefix("reward/count/")
+	RewardReferenceKey = collections.NewPrefix("reward/reference/")
+)

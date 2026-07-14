@@ -1,4 +1,5 @@
 syntax = "proto3";
+
 package mucoin.mucoin.v1;
 
 import "amino/amino.proto";
@@ -6,6 +7,7 @@ import "cosmos/base/query/v1beta1/pagination.proto";
 import "gogoproto/gogo.proto";
 import "google/api/annotations.proto";
 import "mucoin/mucoin/v1/params.proto";
+import "mucoin/mucoin/v1/reward.proto";
 
 option go_package = "mucoin/x/mucoin/types";
 
@@ -15,8 +17,17 @@ service Query {
   rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
     option (google.api.http).get = "/mucoin/mucoin/v1/params";
   }
-}
 
+  // ListReward Queries a list of Reward items.
+  rpc GetReward(QueryGetRewardRequest) returns (QueryGetRewardResponse) {
+    option (google.api.http).get = "/mucoin/mucoin/v1/reward/{id}";
+  }
+
+  // ListReward defines the ListReward RPC.
+  rpc ListReward(QueryAllRewardRequest) returns (QueryAllRewardResponse) {
+    option (google.api.http).get = "/mucoin/mucoin/v1/reward";
+  }
+}
 // QueryParamsRequest is request type for the Query/Params RPC method.
 message QueryParamsRequest {}
 
@@ -27,4 +38,25 @@ message QueryParamsResponse {
     (gogoproto.nullable) = false,
     (amino.dont_omitempty) = true
   ];
+}
+
+// QueryGetRewardRequest defines the QueryGetRewardRequest message.
+message QueryGetRewardRequest {
+  uint64 id = 1;
+}
+
+// QueryGetRewardResponse defines the QueryGetRewardResponse message.
+message QueryGetRewardResponse {
+  Reward reward = 1 [(gogoproto.nullable) = false];
+}
+
+// QueryAllRewardRequest defines the QueryAllRewardRequest message.
+message QueryAllRewardRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+// QueryAllRewardResponse defines the QueryAllRewardResponse message.
+message QueryAllRewardResponse {
+  repeated Reward reward = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }

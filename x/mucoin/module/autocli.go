@@ -17,6 +17,18 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Use:       "params",
 					Short:     "Shows the parameters of the module",
 				},
+				{
+					RpcMethod: "ListReward",
+					Use:       "list-reward",
+					Short:     "List all reward",
+				},
+				{
+					RpcMethod:      "GetReward",
+					Use:            "get-reward [id]",
+					Short:          "Gets a reward by id",
+					Alias:          []string{"show-reward"},
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}},
+				},
 			},
 		},
 		Tx: &autocliv1.ServiceCommandDescriptor{
@@ -26,6 +38,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 				{
 					RpcMethod: "UpdateParams",
 					Skip:      true, // skipped because authority gated
+				},
+				{
+					RpcMethod:      "IssueReward",
+					Use:            "issue-reward [wallet] [character] [amount] [reason] [reference]",
+					Short:          "Send a issue-reward tx",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "wallet"}, {ProtoField: "character"}, {ProtoField: "amount"}, {ProtoField: "reason"}, {ProtoField: "reference"}},
 				},
 			},
 		},
