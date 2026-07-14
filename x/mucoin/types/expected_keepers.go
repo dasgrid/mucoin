@@ -17,7 +17,12 @@ type AuthKeeper interface {
 // BankKeeper defines the expected interface for the Bank module.
 type BankKeeper interface {
 	SpendableCoins(context.Context, sdk.AccAddress) sdk.Coins
-	// Methods imported from bank should be defined here
+	SendCoinsFromModuleToAccount(
+		context.Context,
+		string,
+		sdk.AccAddress,
+		sdk.Coins,
+	) error
 }
 
 // ParamSubspace defines the expected Subspace interface for parameters.
