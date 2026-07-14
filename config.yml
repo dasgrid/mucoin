@@ -25,6 +25,34 @@ genesis:
         uri: ""
         uri_hash: ""
 
+    mint:
+      minter:
+        annual_provisions: "0.000000000000000000"
+        inflation: "0.120000000000000000"
+      params:
+        blocks_per_year: "3155760"
+        goal_bonded: "0.500000000000000000"
+        inflation_max: "0.200000000000000000"
+        inflation_min: "0.040000000000000000"
+        inflation_rate_change: "0.080000000000000000"
+        mint_denom: "umuc"
+
+    distribution:
+      params:
+        base_proposer_reward: "0.000000000000000000"
+        bonus_proposer_reward: "0.000000000000000000"
+        community_tax: "0.000000000000000000"
+        withdraw_addr_enabled: true
+
+    staking:
+      params:
+        bond_denom: "umuc"
+        historical_entries: 10000
+        max_entries: 7
+        max_validators: 50
+        min_commission_rate: "0.050000000000000000"
+        unbonding_time: "604800s"
+
 accounts:
 - name: founder
   coins:
