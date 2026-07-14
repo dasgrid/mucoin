@@ -48,6 +48,13 @@ service Query {
     option (google.api.http).get =
         "/mucoin/mucoin/v1/rewards/wallet/{wallet}";
   }
+
+  // RewardsByCharacter queries rewards belonging to a MU character.
+  rpc RewardsByCharacter(QueryRewardsByCharacterRequest)
+      returns (QueryRewardsByCharacterResponse) {
+    option (google.api.http).get =
+        "/mucoin/mucoin/v1/rewards/character/{character}";
+  }
 }
 // QueryParamsRequest is request type for the Query/Params RPC method.
 message QueryParamsRequest {}
@@ -112,6 +119,19 @@ message QueryRewardsByWalletRequest {
 
 // QueryRewardsByWalletResponse contains rewards assigned to the wallet.
 message QueryRewardsByWalletResponse {
+  repeated Reward rewards = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+
+// QueryRewardsByCharacterRequest defines a paginated character reward query.
+message QueryRewardsByCharacterRequest {
+  string character = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// QueryRewardsByCharacterResponse contains rewards assigned to the character.
+message QueryRewardsByCharacterResponse {
   repeated Reward rewards = 1 [(gogoproto.nullable) = false];
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }

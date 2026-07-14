@@ -34,6 +34,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "wallet"}},
 				},
 				{
+					RpcMethod:      "RewardsByCharacter",
+					Use:            "rewards-by-character [character]",
+					Short:          "Lists rewards assigned to a MU character",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "character"}},
+				},
+				{
 					RpcMethod:      "GetReward",
 					Use:            "get-reward [id]",
 					Short:          "Gets a reward by id",
