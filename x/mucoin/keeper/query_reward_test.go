@@ -123,3 +123,87 @@ func TestRewardQueryPaginated(t *testing.T) {
 		require.ErrorIs(t, err, status.Error(codes.InvalidArgument, "invalid request"))
 	})
 }
+
+func TestRewardQueryByReference(t *testing.T) {
+	f := initFixture(t)
+	qs := keeper.NewQueryServerImpl(f.keeper)
+
+	reward := types.Reward{
+		Id:        7,
+		Wallet:    "wallet",
+		Character: "ElfTest",
+		Amount:    1000000,
+		Reason:    "test",
+		Reference: "reference-0007",
+		Issuer:    "issuer",
+	}
+
+	require.NoError(t, f.keeper.Reward.Set(f.ctx, reward.Id, reward))
+	require.NoError(
+		t,
+		f.keeper.RewardReference.Set(
+			f.ctx,
+			reward.Reference,
+			reward.Id,
+		),
+	)
+
+	tests := []struct {
+		name     string
+		request  *types.QueryGetRewardByReferenceRequest
+		expected *types.QueryGetRewardByReferenceResponse
+		err      error
+	}{
+		{
+			name: "found",
+			request: &types.QueryGetRewardByReferenceRequest{
+				Reference: reward.Reference,
+			},
+			expected: &types.QueryGetRewardByReferenceResponse{
+				Reward: reward,
+			},
+		},
+		{
+			name: "trim spaces",
+			request: &types.QueryGetRewardByReferenceRequest{
+				Reference: "  reference-0007  ",
+			},
+			expected: &types.QueryGetRewardByReferenceResponse{
+				Reward: reward,
+			},
+		},
+		{
+			name: "not found",
+			request: &types.QueryGetRewardByReferenceRequest{
+				Reference: "missing-reference",
+			},
+			err: sdkerrors.ErrKeyNotFound,
+		},
+		{
+			name:    "nil request",
+			request: nil,
+			err:     status.Error(codes.InvalidArgument, "invalid request"),
+		},
+		{
+			name: "empty reference",
+			request: &types.QueryGetRewardByReferenceRequest{
+				Reference: "   ",
+			},
+			err: status.Error(codes.InvalidArgument, "reference is required"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			response, err := qs.GetRewardByReference(f.ctx, tc.request)
+
+			if tc.err != nil {
+				require.ErrorIs(t, err, tc.err)
+				return
+			}
+
+			require.NoError(t, err)
+			require.EqualExportedValues(t, tc.expected, response)
+		})
+	}
+}

@@ -29,6 +29,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Alias:          []string{"show-reward"},
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}},
 				},
+				{
+					RpcMethod:      "GetRewardByReference",
+					Use:            "get-reward-by-reference [reference]",
+					Short:          "Gets a reward by its unique reference",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "reference"}},
+				},
 			},
 		},
 		Tx: &autocliv1.ServiceCommandDescriptor{
