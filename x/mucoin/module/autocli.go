@@ -39,6 +39,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					RpcMethod: "UpdateParams",
 					Skip:      true, // skipped because authority gated
 				},
+				{
+					RpcMethod:      "IssueReward",
+					Use:            "issue-reward [wallet] [character] [amount] [reason] [reference]",
+					Short:          "Send a issue-reward tx",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "wallet"}, {ProtoField: "character"}, {ProtoField: "amount"}, {ProtoField: "reason"}, {ProtoField: "reference"}},
+				},
 			},
 		},
 	}

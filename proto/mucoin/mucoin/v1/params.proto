@@ -2,6 +2,7 @@ syntax = "proto3";
 package mucoin.mucoin.v1;
 
 import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
 import "gogoproto/gogo.proto";
 
 option go_package = "mucoin/x/mucoin/types";
@@ -10,4 +11,8 @@ option go_package = "mucoin/x/mucoin/types";
 message Params {
   option (amino.name) = "mucoin/x/mucoin/Params";
   option (gogoproto.equal) = true;
+
+  // reward_issuer is the only account authorized to register rewards.
+  // An empty value disables reward issuance.
+  string reward_issuer = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
 }

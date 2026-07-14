@@ -19,10 +19,11 @@ type Keeper struct {
 	// Typically, this should be the x/gov module account.
 	authority []byte
 
-	Schema    collections.Schema
-	Params    collections.Item[types.Params]
-	RewardSeq collections.Sequence
-	Reward    collections.Map[uint64, types.Reward]
+	Schema          collections.Schema
+	Params          collections.Item[types.Params]
+	RewardSeq       collections.Sequence
+	Reward          collections.Map[uint64, types.Reward]
+	RewardReference collections.Map[string, uint64]
 }
 
 func NewKeeper(
@@ -44,9 +45,10 @@ func NewKeeper(
 		addressCodec: addressCodec,
 		authority:    authority,
 
-		Params:    collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
-		Reward:    collections.NewMap(sb, types.RewardKey, "reward", collections.Uint64Key, codec.CollValue[types.Reward](cdc)),
-		RewardSeq: collections.NewSequence(sb, types.RewardCountKey, "rewardSequence"),
+		Params:          collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
+		Reward:          collections.NewMap(sb, types.RewardKey, "reward", collections.Uint64Key, codec.CollValue[types.Reward](cdc)),
+		RewardSeq:       collections.NewSequence(sb, types.RewardCountKey, "rewardSequence"),
+		RewardReference: collections.NewMap(sb, types.RewardReferenceKey, "rewardReference", collections.StringKey, collections.Uint64Value),
 	}
 	schema, err := sb.Build()
 	if err != nil {
