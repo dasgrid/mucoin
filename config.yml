@@ -1,27 +1,55 @@
 version: 1
 validation: sovereign
-default_denom: stake
-accounts: 
-- name: alice
+
+default_denom: umuc
+
+genesis:
+  chain_id: mucoin-1
+  app_state:
+    bank:
+      denom_metadata:
+      - description: "Native currency of the MuCoin blockchain"
+        denom_units:
+        - denom: "umuc"
+          exponent: 0
+          aliases:
+          - "micromuc"
+        - denom: "MUC"
+          exponent: 6
+          aliases:
+          - "muc"
+        base: "umuc"
+        display: "MUC"
+        name: "MuCoin"
+        symbol: "MUC"
+        uri: ""
+        uri_hash: ""
+
+accounts:
+- name: founder
   coins:
-  - 20000token
-  - 200000000stake
-- name: bob
+  - 20000000000000umuc
+
+- name: foundress
   coins:
-  - 10000token
-  - 100000000stake
+  - 10000000000000umuc
+
+- name: treasury
+  coins:
+  - 2767000000000umuc
+
+validators:
+- name: founder
+  bonded: 1000000000umuc
+  config:
+    moniker: "mucoin-dev-validator"
+    consensus:
+      timeout_commit: "10s"
+      skip_timeout_commit: false
+
+- name: foundress
+  bonded: 1000000000umuc
+
 client:
   openapi:
     path: docs/static/openapi.json
-faucet:
-  name: bob
-  coins:
-  - 5token
-  - 100000stake
-validators:
-- name: alice
-  bonded: 100000000stake
-- name: validator1
-  bonded: 200000000stake
-- name: validator2
-  bonded: 100000000stake
