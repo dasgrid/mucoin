@@ -142,6 +142,13 @@ func (k msgServer) IssueReward(
 		return nil, errorsmod.Wrap(err, "failed to store reward wallet index")
 	}
 
+	if err := k.RewardByCharacter.Set(
+		ctx,
+		collections.Join(character, id),
+	); err != nil {
+		return nil, errorsmod.Wrap(err, "failed to store reward character index")
+	}
+
 	sdkCtx.EventManager().EmitEvent(
 		sdk.NewEvent(
 			"reward_issued",

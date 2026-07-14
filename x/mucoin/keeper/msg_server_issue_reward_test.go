@@ -101,6 +101,13 @@ func TestIssueRewardSuccess(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, indexed)
 
+	indexedByCharacter, err := f.keeper.RewardByCharacter.Has(
+		ctx,
+		collections.Join("ElfTest", response.Id),
+	)
+	require.NoError(t, err)
+	require.True(t, indexedByCharacter)
+
 	events := sdk.UnwrapSDKContext(ctx).EventManager().Events()
 
 	foundRewardEvent := false

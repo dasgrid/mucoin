@@ -20,12 +20,13 @@ type Keeper struct {
 	// Typically, this should be the x/gov module account.
 	authority []byte
 
-	Schema          collections.Schema
-	Params          collections.Item[types.Params]
-	RewardSeq       collections.Sequence
-	Reward          collections.Map[uint64, types.Reward]
-	RewardReference collections.Map[string, uint64]
-	RewardByWallet  collections.KeySet[collections.Pair[string, uint64]]
+	Schema            collections.Schema
+	Params            collections.Item[types.Params]
+	RewardSeq         collections.Sequence
+	Reward            collections.Map[uint64, types.Reward]
+	RewardReference   collections.Map[string, uint64]
+	RewardByWallet    collections.KeySet[collections.Pair[string, uint64]]
+	RewardByCharacter collections.KeySet[collections.Pair[string, uint64]]
 }
 
 func NewKeeper(
@@ -57,6 +58,15 @@ func NewKeeper(
 			sb,
 			types.RewardByWalletKey,
 			"rewardByWallet",
+			collections.PairKeyCodec(
+				collections.StringKey,
+				collections.Uint64Key,
+			),
+		),
+		RewardByCharacter: collections.NewKeySet(
+			sb,
+			types.RewardByCharacterKey,
+			"rewardByCharacter",
 			collections.PairKeyCodec(
 				collections.StringKey,
 				collections.Uint64Key,

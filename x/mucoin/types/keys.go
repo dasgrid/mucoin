@@ -19,8 +19,9 @@ const (
 var ParamsKey = collections.NewPrefix("p_mucoin")
 
 var (
-	RewardKey          = collections.NewPrefix("reward/value/")
-	RewardCountKey     = collections.NewPrefix("reward/count/")
-	RewardReferenceKey = collections.NewPrefix("reward/reference/")
-	RewardByWalletKey  = collections.NewPrefix("reward/by_wallet/")
+	RewardKey            = collections.NewPrefix("reward/value/")
+	RewardCountKey       = collections.NewPrefix("reward/count/")
+	RewardReferenceKey   = collections.NewPrefix("reward/reference/")
+	RewardByWalletKey    = collections.NewPrefix("reward/by_wallet/")
+	RewardByCharacterKey = collections.NewPrefix("reward/by_character/")
 )
