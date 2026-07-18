@@ -1,9 +1,53 @@
-vue/node_modules
-vue/dist
-release/
+# IDE
 .idea/
 .vscode/
 .DS_Store
-*.dot
+
+# Logs and temporary files
 *.log
+*.tmp
+*.swp
+*.swo
+
+# Go
+bin/
+build/
+dist/
+release/
+coverage.out
+*.test
+*.prof
+
+# Ignite / generated local state
+.ignite/
+.local/
+artifacts/
+
+# Node / frontend
+node_modules/
+vue/node_modules/
+vue/dist/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Cosmos node data and keys
+**/config/node_key.json
+**/config/priv_validator_key.json
+**/data/priv_validator_state.json
+**/keyring-*/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/data/
+
+# Misc
+*.dot
 *.ign
