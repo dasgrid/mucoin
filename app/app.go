@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	clienthelpers "cosmossdk.io/client/v2/helpers"
 	"cosmossdk.io/core/appmodule"
 	"cosmossdk.io/depinject"
@@ -8,6 +9,7 @@ import (
 	circuitkeeper "github.com/cosmos/cosmos-sdk/contrib/x/circuit/keeper"
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
+	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 
 	abci "github.com/cometbft/cometbft/abci/types"
 	dbm "github.com/cosmos/cosmos-db"
@@ -34,6 +36,7 @@ import (
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
 	govkeeper "github.com/cosmos/cosmos-sdk/x/gov/keeper"
 	mintkeeper "github.com/cosmos/cosmos-sdk/x/mint/keeper"
+	paramskeeper "github.com/cosmos/cosmos-sdk/x/params/keeper"
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
 	icacontrollerkeeper "github.com/cosmos/ibc-go/v11/modules/apps/27-interchain-accounts/controller/keeper"
@@ -52,6 +55,9 @@ const (
 	AccountAddressPrefix = "muc"
 	// ChainCoinType is the coin type of the chain.
 	ChainCoinType = 118
+
+	// UpgradeName is the on-chain software upgrade plan name.
+	UpgradeName = "v0.54.4"
 )
 
 // DefaultNodeHome default home directories for the application daemon
@@ -85,6 +91,7 @@ type App struct {
 	UpgradeKeeper         *upgradekeeper.Keeper
 	AuthzKeeper           authzkeeper.Keeper
 	ConsensusParamsKeeper consensuskeeper.Keeper
+	ParamsKeeper          paramskeeper.Keeper
 	CircuitBreakerKeeper  circuitkeeper.Keeper
 
 	// ibc keepers
@@ -172,6 +179,7 @@ func New(
 		&app.UpgradeKeeper,
 		&app.AuthzKeeper,
 		&app.ConsensusParamsKeeper,
+		&app.ParamsKeeper,
 		&app.CircuitBreakerKeeper,
 		&app.MucoinKeeper,
 	); err != nil {
@@ -188,6 +196,40 @@ func New(
 	// register legacy modules
 	if err := app.registerIBCModules(appOpts); err != nil {
 		panic(err)
+	}
+
+	// Register the v0.54.4 software upgrade handler.
+	app.UpgradeKeeper.SetUpgradeHandler(
+		UpgradeName,
+		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
+			return app.ModuleManager.RunMigrations(
+				ctx,
+				app.Configurator(),
+				fromVM,
+			)
+		},
+	)
+
+	// Remove the legacy group and nft stores at the scheduled upgrade height.
+	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
+	if err != nil {
+		panic(err)
+	}
+
+	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
+		storeUpgrades := &storetypes.StoreUpgrades{
+			Deleted: []string{
+				"group",
+				"nft",
+			},
+		}
+
+		app.SetStoreLoader(
+			upgradetypes.UpgradeStoreLoader(
+				upgradeInfo.Height,
+				storeUpgrades,
+			),
+		)
 	}
 
 	/****  Module Options ****/
