@@ -120,6 +120,7 @@ var (
 						govtypes.ModuleName,
 						stakingtypes.ModuleName,
 						feegrant.ModuleName,
+						banktypes.ModuleName,
 						// chain modules
 						mucoinmoduletypes.ModuleName},
 					// The following is mostly only needed when ModuleName != StoreKey name.

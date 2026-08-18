@@ -202,11 +202,32 @@ func New(
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
 		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
-			return app.ModuleManager.RunMigrations(
+			updatedVM, err := app.ModuleManager.RunMigrations(
 				ctx,
 				app.Configurator(),
 				fromVM,
 			)
+			if err != nil {
+				return nil, err
+			}
+
+			// group and nft were removed from the application in this upgrade.
+			// UpgradeStoreLoader deletes their stores, but x/upgrade keeps stale
+			// VersionMap entries unless they are explicitly removed.
+			sdkCtx := sdk.UnwrapSDKContext(ctx)
+			upgradeStore := sdkCtx.KVStore(app.GetKey(upgradetypes.StoreKey))
+
+			for _, moduleName := range []string{"group", "nft"} {
+				key := append(
+					[]byte{upgradetypes.VersionMapByte},
+					[]byte(moduleName)...,
+				)
+
+				upgradeStore.Delete(key)
+				delete(updatedVM, moduleName)
+			}
+
+			return updatedVM, nil
 		},
 	)
 
