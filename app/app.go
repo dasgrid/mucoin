@@ -36,7 +36,6 @@ import (
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
 	govkeeper "github.com/cosmos/cosmos-sdk/x/gov/keeper"
 	mintkeeper "github.com/cosmos/cosmos-sdk/x/mint/keeper"
-	paramskeeper "github.com/cosmos/cosmos-sdk/x/params/keeper"
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
 	icacontrollerkeeper "github.com/cosmos/ibc-go/v11/modules/apps/27-interchain-accounts/controller/keeper"
@@ -57,7 +56,7 @@ const (
 	ChainCoinType = 118
 
 	// UpgradeName is the on-chain software upgrade plan name.
-	UpgradeName = "v0.54.4"
+	UpgradeName = "v0.55.0"
 )
 
 // DefaultNodeHome default home directories for the application daemon
@@ -91,7 +90,6 @@ type App struct {
 	UpgradeKeeper         *upgradekeeper.Keeper
 	AuthzKeeper           authzkeeper.Keeper
 	ConsensusParamsKeeper consensuskeeper.Keeper
-	ParamsKeeper          paramskeeper.Keeper
 	CircuitBreakerKeeper  circuitkeeper.Keeper
 
 	// ibc keepers
@@ -179,7 +177,6 @@ func New(
 		&app.UpgradeKeeper,
 		&app.AuthzKeeper,
 		&app.ConsensusParamsKeeper,
-		&app.ParamsKeeper,
 		&app.CircuitBreakerKeeper,
 		&app.MucoinKeeper,
 	); err != nil {
@@ -198,40 +195,19 @@ func New(
 		panic(err)
 	}
 
-	// Register the v0.54.4 software upgrade handler.
+	// Register the v0.55.0 software upgrade handler.
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
 		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
-			updatedVM, err := app.ModuleManager.RunMigrations(
+			return app.ModuleManager.RunMigrations(
 				ctx,
 				app.Configurator(),
 				fromVM,
 			)
-			if err != nil {
-				return nil, err
-			}
-
-			// group and nft were removed from the application in this upgrade.
-			// UpgradeStoreLoader deletes their stores, but x/upgrade keeps stale
-			// VersionMap entries unless they are explicitly removed.
-			sdkCtx := sdk.UnwrapSDKContext(ctx)
-			upgradeStore := sdkCtx.KVStore(app.GetKey(upgradetypes.StoreKey))
-
-			for _, moduleName := range []string{"group", "nft"} {
-				key := append(
-					[]byte{upgradetypes.VersionMapByte},
-					[]byte(moduleName)...,
-				)
-
-				upgradeStore.Delete(key)
-				delete(updatedVM, moduleName)
-			}
-
-			return updatedVM, nil
 		},
 	)
 
-	// Remove the legacy group and nft stores at the scheduled upgrade height.
+	// Remove the legacy params store at the scheduled upgrade height.
 	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
 	if err != nil {
 		panic(err)
@@ -240,8 +216,7 @@ func New(
 	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
 		storeUpgrades := &storetypes.StoreUpgrades{
 			Deleted: []string{
-				"group",
-				"nft",
+				"params",
 			},
 		}
 
@@ -257,7 +232,7 @@ func New(
 
 	// create the simulation manager and define the order of the modules for deterministic simulations
 	overrideModules := map[string]module.AppModuleSimulation{
-		authtypes.ModuleName: auth.NewAppModule(app.appCodec, app.AuthKeeper, authsims.RandomGenesisAccounts, nil),
+		authtypes.ModuleName: auth.NewAppModule(app.appCodec, app.AuthKeeper, authsims.RandomGenesisAccounts),
 	}
 	app.sm = module.NewSimulationManagerFromAppModules(app.ModuleManager.Modules, overrideModules)
 
