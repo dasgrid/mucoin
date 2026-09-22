@@ -3,6 +3,8 @@ package keeper
 import (
 	"context"
 
+	"cosmossdk.io/collections"
+
 	"mucoin/x/mucoin/types"
 )
 
@@ -12,11 +14,30 @@ func (k Keeper) InitGenesis(ctx context.Context, genState types.GenesisState) er
 		if err := k.Reward.Set(ctx, elem.Id, elem); err != nil {
 			return err
 		}
+
+		if err := k.RewardReference.Set(ctx, elem.Reference, elem.Id); err != nil {
+			return err
+		}
+
+		if err := k.RewardByWallet.Set(
+			ctx,
+			collections.Join(elem.Wallet, elem.Id),
+		); err != nil {
+			return err
+		}
+
+		if err := k.RewardByCharacter.Set(
+			ctx,
+			collections.Join(elem.Character, elem.Id),
+		); err != nil {
+			return err
+		}
 	}
 
 	if err := k.RewardSeq.Set(ctx, genState.RewardCount); err != nil {
 		return err
 	}
+
 	return k.Params.Set(ctx, genState.Params)
 }
 
@@ -29,6 +50,7 @@ func (k Keeper) ExportGenesis(ctx context.Context) (*types.GenesisState, error) 
 	if err != nil {
 		return nil, err
 	}
+
 	err = k.Reward.Walk(ctx, nil, func(key uint64, elem types.Reward) (bool, error) {
 		genesis.RewardList = append(genesis.RewardList, elem)
 		return false, nil
