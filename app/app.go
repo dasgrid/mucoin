@@ -45,6 +45,8 @@ import (
 
 	"mucoin/docs"
 	mucoinmodulekeeper "mucoin/x/mucoin/keeper"
+	servermodulekeeper "mucoin/x/server/keeper"
+	servermoduletypes "mucoin/x/server/types"
 )
 
 const (
@@ -101,6 +103,7 @@ type App struct {
 	// simulation manager
 	sm           *module.SimulationManager
 	MucoinKeeper mucoinmodulekeeper.Keeper
+	ServerKeeper servermodulekeeper.Keeper
 }
 
 func init() {
@@ -179,6 +182,7 @@ func New(
 		&app.ConsensusParamsKeeper,
 		&app.CircuitBreakerKeeper,
 		&app.MucoinKeeper,
+		&app.ServerKeeper,
 	); err != nil {
 		panic(err)
 	}
@@ -215,6 +219,9 @@ func New(
 
 	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
 		storeUpgrades := &storetypes.StoreUpgrades{
+			Added: []string{
+				servermoduletypes.StoreKey,
+			},
 			Deleted: []string{
 				"params",
 			},

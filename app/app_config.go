@@ -3,6 +3,8 @@ package app
 import (
 	_ "mucoin/x/mucoin/module"
 	mucoinmoduletypes "mucoin/x/mucoin/types"
+	_ "mucoin/x/server/module"
+	servermoduletypes "mucoin/x/server/types"
 
 	runtimev1alpha1 "cosmossdk.io/api/cosmos/app/runtime/v1alpha1"
 	appv1alpha1 "cosmossdk.io/api/cosmos/app/v1alpha1"
@@ -73,6 +75,7 @@ var (
 		{Account: ibctransfertypes.ModuleName, Permissions: []string{authtypes.Minter, authtypes.Burner}},
 		{Account: icatypes.ModuleName},
 		{Account: mucoinmoduletypes.ModuleName},
+		{Account: servermoduletypes.ModuleName},
 	}
 
 	// blocked account addresses
@@ -153,7 +156,8 @@ var (
 						ibctransfertypes.ModuleName,
 						icatypes.ModuleName,
 						// chain modules
-						mucoinmoduletypes.ModuleName},
+						mucoinmoduletypes.ModuleName,
+						servermoduletypes.ModuleName},
 				}),
 			},
 			{
@@ -235,6 +239,13 @@ var (
 			{
 				Name:   mucoinmoduletypes.ModuleName,
 				Config: appconfig.WrapAny(&mucoinmoduletypes.Module{}),
+			},
+			{
+				Name:   servermoduletypes.ModuleName,
+				Config: appconfig.WrapAny(&servermoduletypes.Module{
+					// Authority intentionally left empty for now.
+					// Empty defaults to the governance module account.
+				}),
 			}},
 	})
 )

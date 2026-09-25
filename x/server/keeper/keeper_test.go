@@ -1,0 +1,71 @@
+package keeper_test
+
+import (
+	"context"
+	"testing"
+
+	"cosmossdk.io/core/address"
+	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
+	"github.com/cosmos/cosmos-sdk/runtime"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
+	"github.com/cosmos/cosmos-sdk/testutil"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	moduletestutil "github.com/cosmos/cosmos-sdk/types/module/testutil"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+
+	"mucoin/x/server/keeper"
+	"mucoin/x/server/types"
+)
+
+type fixture struct {
+	ctx          context.Context
+	keeper       keeper.Keeper
+	addressCodec address.Codec
+}
+
+func initFixture(t *testing.T) *fixture {
+	return initFixtureWithBankKeeper(t, nil)
+}
+
+func initFixtureWithBankKeeper(
+	t *testing.T,
+	bankKeeper types.BankKeeper,
+) *fixture {
+	t.Helper()
+
+	encCfg := moduletestutil.MakeTestEncodingConfig()
+
+	addressCodec := addresscodec.NewBech32Codec(
+		sdk.GetConfig().GetBech32AccountAddrPrefix(),
+	)
+
+	storeKey := storetypes.NewKVStoreKey(types.StoreKey)
+
+	storeService := runtime.NewKVStoreService(storeKey)
+
+	ctx := testutil.DefaultContextWithDB(
+		t,
+		storeKey,
+		storetypes.NewTransientStoreKey("transient_test"),
+	).Ctx
+
+	authority := authtypes.NewModuleAddress(types.GovModuleName)
+
+	k := keeper.NewKeeper(
+		storeService,
+		encCfg.Codec,
+		addressCodec,
+		bankKeeper,
+		authority,
+	)
+
+	if err := k.InitGenesis(ctx, *types.DefaultGenesis()); err != nil {
+		t.Fatalf("failed to initialize genesis: %v", err)
+	}
+
+	return &fixture{
+		ctx:          ctx,
+		keeper:       k,
+		addressCodec: addressCodec,
+	}
+}

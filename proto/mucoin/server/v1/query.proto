@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package mucoin.server.v1;
+
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "google/api/annotations.proto";
+import "gogoproto/gogo.proto";
+import "mucoin/server/v1/params.proto";
+import "mucoin/server/v1/server.proto";
+
+option go_package = "mucoin/x/server/types";
+
+service Query {
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/mucoin/server/v1/params";
+  }
+
+  rpc Server(QueryServerRequest) returns (QueryServerResponse) {
+    option (google.api.http).get = "/mucoin/server/v1/servers/{id}";
+  }
+
+  rpc Servers(QueryServersRequest) returns (QueryServersResponse) {
+    option (google.api.http).get = "/mucoin/server/v1/servers";
+  }
+
+  rpc ServersByOwner(QueryServersByOwnerRequest)
+      returns (QueryServersByOwnerResponse) {
+    option (google.api.http).get = "/mucoin/server/v1/servers/owner/{owner}";
+  }
+
+  rpc RegistrationPool(QueryRegistrationPoolRequest)
+      returns (QueryRegistrationPoolResponse) {
+    option (google.api.http).get = "/mucoin/server/v1/registration_pool";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryServerRequest {
+  uint64 id = 1;
+}
+
+message QueryServerResponse {
+  Server server = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryServersRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryServersResponse {
+  repeated Server servers = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryServersByOwnerRequest {
+  string owner = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryServersByOwnerResponse {
+  repeated Server servers = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryRegistrationPoolRequest {}
+
+message QueryRegistrationPoolResponse {
+  string address = 1;
+  cosmos.base.v1beta1.Coin balance = 2 [(gogoproto.nullable) = false];
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package mucoin.server.module.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "mucoin/x/server/types";
+
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "mucoin/x/server"
+  };
+
+  // Address authorized to approve, reject, suspend and resume servers.
+  // If empty, it defaults to the governance module account.
+  string authority = 1;
+}

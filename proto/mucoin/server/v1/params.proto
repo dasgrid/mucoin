@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package mucoin.server.v1;
+
+import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "mucoin/x/server/types";
+
+message Params {
+  option (amino.name) = "mucoin/x/server/Params";
+  option (gogoproto.equal) = true;
+
+  // Registration fee expressed in umuc.
+  uint64 registration_fee = 1;
+
+  // Operational authority allowed to approve, reject, suspend and resume
+  // registered servers. An empty value disables administrative operations.
+  string admin_authority = 2 [
+    (cosmos_proto.scalar) = "cosmos.AddressString"
+  ];
+}

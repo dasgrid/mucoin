@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package mucoin.server.v1;
+
+import "amino/amino.proto";
+import "gogoproto/gogo.proto";
+import "mucoin/server/v1/params.proto";
+import "mucoin/server/v1/server.proto";
+
+option go_package = "mucoin/x/server/types";
+
+message GenesisState {
+  Params params = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+
+  repeated Server server_list = 2 [(gogoproto.nullable) = false];
+
+  uint64 server_count = 3;
+}
