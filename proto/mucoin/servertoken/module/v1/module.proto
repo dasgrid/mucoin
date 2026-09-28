@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package mucoin.servertoken.module.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "mucoin/x/servertoken/types";
+
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "mucoin/x/servertoken"
+  };
+
+  // Address authorized to update module parameters.
+  // If empty, it defaults to the governance module account.
+  string authority = 1;
+}

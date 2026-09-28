@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package mucoin.servertoken.v1;
+
+option go_package = "mucoin/x/servertoken/types";
+
+message ServerToken {
+  uint64 server_id = 1;
+
+  string denom = 2;
+  string name = 3;
+  string symbol = 4;
+  string subdenom = 5;
+
+  uint32 decimals = 6;
+
+  string admin = 7;
+
+  string max_supply = 8;
+
+  bool mint_enabled = 9;
+  bool burn_enabled = 10;
+
+  uint64 created_height = 11;
+}

@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package mucoin.servertoken.v1;
+
+option go_package = "mucoin/x/servertoken/types";
+
+message Params {
+  uint32 max_decimals = 1;
+}

@@ -5,6 +5,8 @@ import (
 	mucoinmoduletypes "mucoin/x/mucoin/types"
 	_ "mucoin/x/server/module"
 	servermoduletypes "mucoin/x/server/types"
+	_ "mucoin/x/servertoken/module"
+	servertokenmoduletypes "mucoin/x/servertoken/types"
 
 	runtimev1alpha1 "cosmossdk.io/api/cosmos/app/runtime/v1alpha1"
 	appv1alpha1 "cosmossdk.io/api/cosmos/app/v1alpha1"
@@ -76,6 +78,7 @@ var (
 		{Account: icatypes.ModuleName},
 		{Account: mucoinmoduletypes.ModuleName},
 		{Account: servermoduletypes.ModuleName},
+		{Account: servertokenmoduletypes.ModuleName},
 	}
 
 	// blocked account addresses
@@ -157,7 +160,8 @@ var (
 						icatypes.ModuleName,
 						// chain modules
 						mucoinmoduletypes.ModuleName,
-						servermoduletypes.ModuleName},
+						servermoduletypes.ModuleName,
+						servertokenmoduletypes.ModuleName},
 				}),
 			},
 			{
@@ -244,6 +248,13 @@ var (
 				Name:   servermoduletypes.ModuleName,
 				Config: appconfig.WrapAny(&servermoduletypes.Module{
 					// Authority intentionally left empty for now.
+					// Empty defaults to the governance module account.
+				}),
+			},
+			{
+				Name:   servertokenmoduletypes.ModuleName,
+				Config: appconfig.WrapAny(&servertokenmoduletypes.Module{
+					// Authority intentionally left empty.
 					// Empty defaults to the governance module account.
 				}),
 			}},
