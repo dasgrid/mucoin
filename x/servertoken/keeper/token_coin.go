@@ -61,6 +61,23 @@ func (k Keeper) serverTokenCoin(
 		)
 	}
 
+	expectedDenom, err := buildServerTokenDenom(
+		serverID,
+		token.Subdenom,
+	)
+	if err != nil {
+		return sdk.Coin{}, err
+	}
+
+	if token.Denom != expectedDenom {
+		return sdk.Coin{}, errorsmod.Wrapf(
+			types.ErrInvalidSubdenom,
+			"stored denom %q does not match canonical denom %q",
+			token.Denom,
+			expectedDenom,
+		)
+	}
+
 	return sdk.NewCoin(
 		token.Denom,
 		amount,

@@ -16,7 +16,8 @@ import (
 type mockServerTokenBankKeeper struct {
 	metadata []banktypes.Metadata
 
-	supply map[string]sdkmath.Int
+	supply    map[string]sdkmath.Int
+	spendable map[string]sdkmath.Int
 
 	mintCalls int
 	burnCalls int
@@ -24,17 +25,42 @@ type mockServerTokenBankKeeper struct {
 	lastMintModule string
 	lastMintCoins  sdk.Coins
 
+	lastBurnModule string
+	lastBurnCoins  sdk.Coins
+
 	sendModuleCalls int
 	lastSendModule  string
 	lastSendTo      sdk.AccAddress
 	lastSendCoins   sdk.Coins
+
+	sendAccountCalls     int
+	lastSendFrom         sdk.AccAddress
+	lastSendToModule     string
+	lastSendAccountCoins sdk.Coins
 }
 
 func (m *mockServerTokenBankKeeper) SpendableCoins(
-	context.Context,
-	sdk.AccAddress,
+	_ context.Context,
+	_ sdk.AccAddress,
 ) sdk.Coins {
-	return nil
+	if len(m.spendable) == 0 {
+		return nil
+	}
+
+	coins := sdk.NewCoins()
+
+	for denom, amount := range m.spendable {
+		if amount.IsPositive() {
+			coins = coins.Add(
+				sdk.NewCoin(
+					denom,
+					amount,
+				),
+			)
+		}
+	}
+
+	return coins
 }
 
 func (m *mockServerTokenBankKeeper) GetSupply(
@@ -78,10 +104,12 @@ func (m *mockServerTokenBankKeeper) MintCoins(
 
 func (m *mockServerTokenBankKeeper) BurnCoins(
 	_ context.Context,
-	_ string,
-	_ sdk.Coins,
+	moduleName string,
+	coins sdk.Coins,
 ) error {
 	m.burnCalls++
+	m.lastBurnModule = moduleName
+	m.lastBurnCoins = coins
 	return nil
 }
 
@@ -100,10 +128,14 @@ func (m *mockServerTokenBankKeeper) SendCoinsFromModuleToAccount(
 
 func (m *mockServerTokenBankKeeper) SendCoinsFromAccountToModule(
 	_ context.Context,
-	_ sdk.AccAddress,
-	_ string,
-	_ sdk.Coins,
+	sender sdk.AccAddress,
+	moduleName string,
+	coins sdk.Coins,
 ) error {
+	m.sendAccountCalls++
+	m.lastSendFrom = sender
+	m.lastSendToModule = moduleName
+	m.lastSendAccountCoins = coins
 	return nil
 }
 

@@ -199,3 +199,101 @@ func TestServerTokenCoinInvalidAmount(
 		})
 	}
 }
+
+func TestServerTokenCoinRejectsMismatchedServerDenom(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	err := f.keeper.ServerToken.Set(
+		f.ctx,
+		1,
+		types.ServerToken{
+			ServerId:  1,
+			Denom:     "server/999/gold",
+			Name:      "Gold",
+			Symbol:    "GLD",
+			Subdenom:  "gold",
+			Decimals:  6,
+			Admin:     serverTokenTestAddress(t, f, 23),
+			MaxSupply: "1000000",
+		},
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to store token: %v",
+			err,
+		)
+	}
+
+	_, err = f.keeper.serverTokenCoin(
+		f.ctx,
+		1,
+		sdkmath.NewInt(100),
+	)
+
+	if err == nil {
+		t.Fatal(
+			"expected mismatched server denom to be rejected",
+		)
+	}
+
+	if !errors.Is(
+		err,
+		types.ErrInvalidSubdenom,
+	) {
+		t.Fatalf(
+			"expected ErrInvalidSubdenom, got %v",
+			err,
+		)
+	}
+}
+
+func TestServerTokenCoinRejectsMismatchedSubdenom(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	err := f.keeper.ServerToken.Set(
+		f.ctx,
+		1,
+		types.ServerToken{
+			ServerId:  1,
+			Denom:     "server/1/gold",
+			Name:      "Gold",
+			Symbol:    "GLD",
+			Subdenom:  "silver",
+			Decimals:  6,
+			Admin:     serverTokenTestAddress(t, f, 24),
+			MaxSupply: "1000000",
+		},
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to store token: %v",
+			err,
+		)
+	}
+
+	_, err = f.keeper.serverTokenCoin(
+		f.ctx,
+		1,
+		sdkmath.NewInt(100),
+	)
+
+	if err == nil {
+		t.Fatal(
+			"expected mismatched subdenom to be rejected",
+		)
+	}
+
+	if !errors.Is(
+		err,
+		types.ErrInvalidSubdenom,
+	) {
+		t.Fatalf(
+			"expected ErrInvalidSubdenom, got %v",
+			err,
+		)
+	}
+}
