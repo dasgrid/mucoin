@@ -47,6 +47,8 @@ import (
 	mucoinmodulekeeper "mucoin/x/mucoin/keeper"
 	servermodulekeeper "mucoin/x/server/keeper"
 	servermoduletypes "mucoin/x/server/types"
+	servertokenmodulekeeper "mucoin/x/servertoken/keeper"
+	servertokenmoduletypes "mucoin/x/servertoken/types"
 )
 
 const (
@@ -101,9 +103,10 @@ type App struct {
 	TransferKeeper      *ibctransferkeeper.Keeper
 
 	// simulation manager
-	sm           *module.SimulationManager
-	MucoinKeeper mucoinmodulekeeper.Keeper
-	ServerKeeper servermodulekeeper.Keeper
+	sm                *module.SimulationManager
+	MucoinKeeper      mucoinmodulekeeper.Keeper
+	ServerKeeper      servermodulekeeper.Keeper
+	ServerTokenKeeper servertokenmodulekeeper.Keeper
 }
 
 func init() {
@@ -183,6 +186,7 @@ func New(
 		&app.CircuitBreakerKeeper,
 		&app.MucoinKeeper,
 		&app.ServerKeeper,
+		&app.ServerTokenKeeper,
 	); err != nil {
 		panic(err)
 	}
@@ -221,6 +225,7 @@ func New(
 		storeUpgrades := &storetypes.StoreUpgrades{
 			Added: []string{
 				servermoduletypes.StoreKey,
+				servertokenmoduletypes.StoreKey,
 			},
 			Deleted: []string{
 				"params",

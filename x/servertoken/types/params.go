@@ -10,8 +10,9 @@ import (
 const (
 	DefaultMaxDecimals uint32 = 18
 
-	// 1,000 MUC expressed in the native base denom (umuc).
-	DefaultTokenCreationFee = "1000000000"
+	// Token creation starts without a protocol fee.
+	// Governance may configure a positive fee after activation.
+	DefaultTokenCreationFee = "0"
 )
 
 // NewParams creates module parameters.

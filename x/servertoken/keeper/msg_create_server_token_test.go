@@ -812,6 +812,19 @@ func TestCreateServerTokenChargesCreationFee(
 	bankKeeper := &mockServerTokenBankKeeper{}
 	f.keeper.bankKeeper = bankKeeper
 
+	params := types.DefaultParams()
+	params.TokenCreationFee = "1000000000"
+
+	if err := f.keeper.Params.Set(
+		f.ctx,
+		params,
+	); err != nil {
+		t.Fatalf(
+			"failed to set params: %v",
+			err,
+		)
+	}
+
 	owner := serverTokenTestAddress(t, f, 140)
 
 	addTestServer(
@@ -887,11 +900,9 @@ func TestCreateServerTokenChargesCreationFee(
 		)
 	}
 
-	if feeCoin.Amount.String() !=
-		types.DefaultTokenCreationFee {
+	if feeCoin.Amount.String() != "1000000000" {
 		t.Fatalf(
-			"expected creation fee %s, got %s",
-			types.DefaultTokenCreationFee,
+			"expected creation fee 1000000000, got %s",
 			feeCoin.Amount.String(),
 		)
 	}
@@ -964,6 +975,19 @@ func TestCreateServerTokenCreationFeeFailureLeavesNoState(
 		),
 	}
 	f.keeper.bankKeeper = bankKeeper
+
+	params := types.DefaultParams()
+	params.TokenCreationFee = "1000000000"
+
+	if err := f.keeper.Params.Set(
+		f.ctx,
+		params,
+	); err != nil {
+		t.Fatalf(
+			"failed to set params: %v",
+			err,
+		)
+	}
 
 	owner := serverTokenTestAddress(t, f, 142)
 
