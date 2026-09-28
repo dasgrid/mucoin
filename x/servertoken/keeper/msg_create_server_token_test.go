@@ -10,6 +10,7 @@ import (
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
 	servertypes "mucoin/x/server/types"
+	"mucoin/x/servertoken/types"
 )
 
 type mockServerTokenBankKeeper struct {
@@ -17,6 +18,14 @@ type mockServerTokenBankKeeper struct {
 
 	mintCalls int
 	burnCalls int
+
+	lastMintModule string
+	lastMintCoins  sdk.Coins
+
+	sendModuleCalls int
+	lastSendModule  string
+	lastSendTo      sdk.AccAddress
+	lastSendCoins   sdk.Coins
 }
 
 func (m *mockServerTokenBankKeeper) SpendableCoins(
@@ -48,10 +57,12 @@ func (m *mockServerTokenBankKeeper) SetDenomMetaData(
 
 func (m *mockServerTokenBankKeeper) MintCoins(
 	_ context.Context,
-	_ string,
-	_ sdk.Coins,
+	moduleName string,
+	coins sdk.Coins,
 ) error {
 	m.mintCalls++
+	m.lastMintModule = moduleName
+	m.lastMintCoins = coins
 	return nil
 }
 
@@ -66,10 +77,14 @@ func (m *mockServerTokenBankKeeper) BurnCoins(
 
 func (m *mockServerTokenBankKeeper) SendCoinsFromModuleToAccount(
 	_ context.Context,
-	_ string,
-	_ sdk.AccAddress,
-	_ sdk.Coins,
+	moduleName string,
+	recipient sdk.AccAddress,
+	coins sdk.Coins,
 ) error {
+	m.sendModuleCalls++
+	m.lastSendModule = moduleName
+	m.lastSendTo = recipient
+	m.lastSendCoins = coins
 	return nil
 }
 
@@ -287,10 +302,48 @@ func TestCreateServerTokenSuccess(t *testing.T) {
 		)
 	}
 
-	if bankKeeper.mintCalls != 0 {
+	if bankKeeper.mintCalls != 1 {
 		t.Fatalf(
-			"expected no mint calls, got %d",
+			"expected 1 mint call, got %d",
 			bankKeeper.mintCalls,
+		)
+	}
+
+	if bankKeeper.lastMintModule != types.ModuleName {
+		t.Fatalf(
+			"expected mint module %q, got %q",
+			types.ModuleName,
+			bankKeeper.lastMintModule,
+		)
+	}
+
+	if len(bankKeeper.lastMintCoins) != 1 {
+		t.Fatalf(
+			"expected 1 minted coin, got %d",
+			len(bankKeeper.lastMintCoins),
+		)
+	}
+
+	if bankKeeper.lastMintCoins[0].Denom != "server/1/gold" {
+		t.Fatalf(
+			"unexpected minted denom %q",
+			bankKeeper.lastMintCoins[0].Denom,
+		)
+	}
+
+	if !bankKeeper.lastMintCoins[0].Amount.Equal(
+		sdkmath.NewInt(1000000),
+	) {
+		t.Fatalf(
+			"unexpected minted amount %s",
+			bankKeeper.lastMintCoins[0].Amount.String(),
+		)
+	}
+
+	if bankKeeper.sendModuleCalls != 1 {
+		t.Fatalf(
+			"expected 1 module-to-account send, got %d",
+			bankKeeper.sendModuleCalls,
 		)
 	}
 
@@ -358,6 +411,104 @@ func TestCreateServerTokenDuplicateRejected(
 		t.Fatalf(
 			"expected metadata to be written once, got %d",
 			len(bankKeeper.metadata),
+		)
+	}
+}
+
+func TestCreateServerTokenZeroInitialSupply(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	bankKeeper := &mockServerTokenBankKeeper{}
+	f.keeper.bankKeeper = bankKeeper
+
+	owner := serverTokenTestAddress(
+		t,
+		f,
+		12,
+	)
+
+	addTestServer(
+		f,
+		1,
+		owner,
+		servertypes.ServerStatus_SERVER_STATUS_ACTIVE,
+	)
+
+	ctx := sdk.WrapSDKContext(
+		sdk.UnwrapSDKContext(f.ctx).
+			WithBlockHeight(502),
+	)
+
+	msg := validCreateRequest()
+	msg.Creator = owner
+	msg.ServerId = 1
+	msg.InitialSupply = "0"
+
+	ms := NewMsgServerImpl(f.keeper)
+
+	res, err := ms.CreateServerToken(
+		ctx,
+		msg,
+	)
+	if err != nil {
+		t.Fatalf(
+			"unexpected create error: %v",
+			err,
+		)
+	}
+
+	if res.Denom != "server/1/gold" {
+		t.Fatalf(
+			"unexpected denom %q",
+			res.Denom,
+		)
+	}
+
+	token, err := f.keeper.ServerToken.Get(
+		ctx,
+		1,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load token: %v",
+			err,
+		)
+	}
+
+	if token.Denom != "server/1/gold" {
+		t.Fatalf(
+			"unexpected stored denom %q",
+			token.Denom,
+		)
+	}
+
+	if len(bankKeeper.metadata) != 1 {
+		t.Fatalf(
+			"expected 1 metadata call, got %d",
+			len(bankKeeper.metadata),
+		)
+	}
+
+	if bankKeeper.mintCalls != 0 {
+		t.Fatalf(
+			"expected 0 mint calls, got %d",
+			bankKeeper.mintCalls,
+		)
+	}
+
+	if bankKeeper.sendModuleCalls != 0 {
+		t.Fatalf(
+			"expected 0 module-to-account sends, got %d",
+			bankKeeper.sendModuleCalls,
+		)
+	}
+
+	if bankKeeper.burnCalls != 0 {
+		t.Fatalf(
+			"expected 0 burn calls, got %d",
+			bankKeeper.burnCalls,
 		)
 	}
 }

@@ -80,6 +80,17 @@ func (k msgServer) CreateServerToken(
 		},
 	)
 
+	if validated.InitialSupply.IsPositive() {
+		if err := k.mintServerTokenToAccount(
+			ctx,
+			req.ServerId,
+			validated.InitialSupply,
+			server.Owner,
+		); err != nil {
+			return nil, err
+		}
+	}
+
 	return &types.MsgCreateServerTokenResponse{
 		Denom: validated.Denom,
 	}, nil
