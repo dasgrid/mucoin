@@ -3,6 +3,7 @@ package keeper
 import (
 	"context"
 	"testing"
+	"time"
 
 	sdkmath "cosmossdk.io/math"
 
@@ -551,6 +552,247 @@ func TestCreateServerTokenZeroInitialSupply(
 		t.Fatalf(
 			"expected 0 burn calls, got %d",
 			bankKeeper.burnCalls,
+		)
+	}
+}
+
+func TestCreateServerTokenFixedSupplyModel(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	bankKeeper := &mockServerTokenBankKeeper{}
+	f.keeper.bankKeeper = bankKeeper
+
+	owner := serverTokenTestAddress(
+		t,
+		f,
+		110,
+	)
+
+	addTestServer(
+		f,
+		1,
+		owner,
+		servertypes.ServerStatus_SERVER_STATUS_ACTIVE,
+	)
+
+	ctx := sdk.WrapSDKContext(
+		sdk.UnwrapSDKContext(f.ctx).
+			WithBlockHeight(600),
+	)
+
+	msg := validCreateRequest()
+	msg.Creator = owner
+	msg.ServerId = 1
+	msg.SupplyModel =
+		types.SupplyModel_SUPPLY_MODEL_FIXED
+	msg.MaxSupply = "1000"
+	msg.InitialSupply = "1000"
+	msg.MintLimit = ""
+	msg.MintPeriodSeconds = 0
+
+	ms := NewMsgServerImpl(f.keeper)
+
+	_, err := ms.CreateServerToken(
+		ctx,
+		msg,
+	)
+	if err != nil {
+		t.Fatalf(
+			"unexpected create error: %v",
+			err,
+		)
+	}
+
+	token, err := f.keeper.ServerToken.Get(
+		ctx,
+		1,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load token: %v",
+			err,
+		)
+	}
+
+	if token.SupplyModel !=
+		types.SupplyModel_SUPPLY_MODEL_FIXED {
+		t.Fatalf(
+			"unexpected supply model %v",
+			token.SupplyModel,
+		)
+	}
+
+	if token.MintEnabled {
+		t.Fatal(
+			"fixed token must have mint disabled",
+		)
+	}
+
+	if token.InitialSupply != "1000" {
+		t.Fatalf(
+			"unexpected initial supply %q",
+			token.InitialSupply,
+		)
+	}
+
+	if token.MaxSupply != "1000" {
+		t.Fatalf(
+			"unexpected max supply %q",
+			token.MaxSupply,
+		)
+	}
+
+	if token.MintLimit != "0" {
+		t.Fatalf(
+			"expected zero mint limit, got %q",
+			token.MintLimit,
+		)
+	}
+
+	if token.MintPeriodSeconds != 0 {
+		t.Fatalf(
+			"expected zero mint period, got %d",
+			token.MintPeriodSeconds,
+		)
+	}
+
+	if token.MintedInPeriod != "0" {
+		t.Fatalf(
+			"expected zero minted in period, got %q",
+			token.MintedInPeriod,
+		)
+	}
+
+	if token.MintPeriodStart != 0 {
+		t.Fatalf(
+			"expected zero period start, got %d",
+			token.MintPeriodStart,
+		)
+	}
+}
+
+func TestCreateServerTokenControlledSupplyModel(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	bankKeeper := &mockServerTokenBankKeeper{}
+	f.keeper.bankKeeper = bankKeeper
+
+	owner := serverTokenTestAddress(
+		t,
+		f,
+		111,
+	)
+
+	addTestServer(
+		f,
+		1,
+		owner,
+		servertypes.ServerStatus_SERVER_STATUS_ACTIVE,
+	)
+
+	blockTime := time.Unix(
+		1800000000,
+		0,
+	)
+
+	ctx := sdk.WrapSDKContext(
+		sdk.UnwrapSDKContext(f.ctx).
+			WithBlockHeight(601).
+			WithBlockTime(blockTime),
+	)
+
+	msg := validCreateRequest()
+	msg.Creator = owner
+	msg.ServerId = 1
+	msg.SupplyModel =
+		types.SupplyModel_SUPPLY_MODEL_CONTROLLED
+	msg.MaxSupply = "100000000"
+	msg.InitialSupply = "10000000"
+	msg.MintLimit = "1000000"
+	msg.MintPeriodSeconds = 2592000
+
+	ms := NewMsgServerImpl(f.keeper)
+
+	_, err := ms.CreateServerToken(
+		ctx,
+		msg,
+	)
+	if err != nil {
+		t.Fatalf(
+			"unexpected create error: %v",
+			err,
+		)
+	}
+
+	token, err := f.keeper.ServerToken.Get(
+		ctx,
+		1,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load token: %v",
+			err,
+		)
+	}
+
+	if token.SupplyModel !=
+		types.SupplyModel_SUPPLY_MODEL_CONTROLLED {
+		t.Fatalf(
+			"unexpected supply model %v",
+			token.SupplyModel,
+		)
+	}
+
+	if !token.MintEnabled {
+		t.Fatal(
+			"controlled token must have mint enabled",
+		)
+	}
+
+	if token.InitialSupply != "10000000" {
+		t.Fatalf(
+			"unexpected initial supply %q",
+			token.InitialSupply,
+		)
+	}
+
+	if token.MaxSupply != "100000000" {
+		t.Fatalf(
+			"unexpected max supply %q",
+			token.MaxSupply,
+		)
+	}
+
+	if token.MintLimit != "1000000" {
+		t.Fatalf(
+			"unexpected mint limit %q",
+			token.MintLimit,
+		)
+	}
+
+	if token.MintPeriodSeconds != 2592000 {
+		t.Fatalf(
+			"unexpected mint period %d",
+			token.MintPeriodSeconds,
+		)
+	}
+
+	if token.MintedInPeriod != "0" {
+		t.Fatalf(
+			"expected zero minted in period, got %q",
+			token.MintedInPeriod,
+		)
+	}
+
+	if token.MintPeriodStart != blockTime.Unix() {
+		t.Fatalf(
+			"expected period start %d, got %d",
+			blockTime.Unix(),
+			token.MintPeriodStart,
 		)
 	}
 }

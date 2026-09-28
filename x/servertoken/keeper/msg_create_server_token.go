@@ -35,21 +35,35 @@ func (k msgServer) CreateServerToken(
 	}
 
 	token := types.ServerToken{
-		ServerId:      req.ServerId,
-		Denom:         validated.Denom,
-		Name:          validated.Name,
-		Symbol:        validated.Symbol,
-		Subdenom:      validated.Subdenom,
-		Decimals:      req.Decimals,
-		Admin:         server.Owner,
-		MaxSupply:     validated.MaxSupply.String(),
-		MintEnabled:   true,
-		BurnEnabled:   true,
-		CreatedHeight: 0,
+		ServerId:          req.ServerId,
+		Denom:             validated.Denom,
+		Name:              validated.Name,
+		Symbol:            validated.Symbol,
+		Subdenom:          validated.Subdenom,
+		Decimals:          req.Decimals,
+		Admin:             server.Owner,
+		MaxSupply:         validated.MaxSupply.String(),
+		MintEnabled:       validated.MintEnabled,
+		BurnEnabled:       true,
+		CreatedHeight:     0,
+		SupplyModel:       validated.SupplyModel,
+		InitialSupply:     validated.InitialSupply.String(),
+		MintLimit:         validated.MintLimit.String(),
+		MintPeriodSeconds: validated.MintPeriodSeconds,
+		MintedInPeriod:    "0",
+		MintPeriodStart:   0,
 	}
 
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	token.CreatedHeight = uint64(sdkCtx.BlockHeight())
+
+	token.CreatedHeight = uint64(
+		sdkCtx.BlockHeight(),
+	)
+
+	if validated.SupplyModel ==
+		types.SupplyModel_SUPPLY_MODEL_CONTROLLED {
+		token.MintPeriodStart = sdkCtx.BlockTime().Unix()
+	}
 
 	if err := k.ServerToken.Set(
 		ctx,

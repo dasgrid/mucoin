@@ -19,4 +19,7 @@ var (
 	ErrBurnDisabled       = errorsmod.Register(ModuleName, 1313, "token burning is disabled")
 	ErrInvalidRecipient   = errorsmod.Register(ModuleName, 1314, "invalid recipient")
 	ErrNativeDenom        = errorsmod.Register(ModuleName, 1315, "native MuCoin denom is not allowed")
+	ErrInvalidSupplyModel = errorsmod.Register(ModuleName, 1316, "invalid supply model")
+	ErrInvalidMintLimit   = errorsmod.Register(ModuleName, 1317, "invalid mint limit")
+	ErrInvalidMintPeriod  = errorsmod.Register(ModuleName, 1318, "invalid mint period")
 )

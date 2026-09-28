@@ -17,6 +17,7 @@ func validCreateRequest() *types.MsgCreateServerToken {
 		Decimals:      6,
 		MaxSupply:     "1000000000000",
 		InitialSupply: "1000000",
+		SupplyModel:   types.SupplyModel_SUPPLY_MODEL_CAPPED,
 	}
 }
 
@@ -200,4 +201,235 @@ func TestValidateCreateServerTokenRequestNil(t *testing.T) {
 			err,
 		)
 	}
+}
+
+func TestValidateCreateServerTokenSupplyModels(
+	t *testing.T,
+) {
+	params := types.DefaultParams()
+
+	t.Run("fixed valid", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_FIXED
+		req.MaxSupply = "1000"
+		req.InitialSupply = "1000"
+		req.MintLimit = ""
+		req.MintPeriodSeconds = 0
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf(
+				"unexpected error: %v",
+				err,
+			)
+		}
+
+		if got.MintEnabled {
+			t.Fatal(
+				"fixed supply must disable minting",
+			)
+		}
+	})
+
+	t.Run("fixed initial must equal max", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_FIXED
+		req.MaxSupply = "1000"
+		req.InitialSupply = "500"
+
+		_, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+
+		if !errors.Is(
+			err,
+			types.ErrInvalidSupply,
+		) {
+			t.Fatalf(
+				"expected ErrInvalidSupply, got %v",
+				err,
+			)
+		}
+	})
+
+	t.Run("capped valid", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_CAPPED
+		req.MaxSupply = "1000"
+		req.InitialSupply = "100"
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf(
+				"unexpected error: %v",
+				err,
+			)
+		}
+
+		if !got.MintEnabled {
+			t.Fatal(
+				"capped supply must enable minting",
+			)
+		}
+	})
+
+	t.Run("capped rejects mint limit", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_CAPPED
+		req.MintLimit = "100"
+
+		_, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+
+		if !errors.Is(
+			err,
+			types.ErrInvalidMintLimit,
+		) {
+			t.Fatalf(
+				"expected ErrInvalidMintLimit, got %v",
+				err,
+			)
+		}
+	})
+
+	t.Run("controlled valid", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_CONTROLLED
+		req.MaxSupply = "1000"
+		req.InitialSupply = "100"
+		req.MintLimit = "50"
+		req.MintPeriodSeconds = 2592000
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf(
+				"unexpected error: %v",
+				err,
+			)
+		}
+
+		if !got.MintEnabled {
+			t.Fatal(
+				"controlled supply must enable minting",
+			)
+		}
+
+		if got.MintLimit.String() != "50" {
+			t.Fatalf(
+				"unexpected mint limit %s",
+				got.MintLimit.String(),
+			)
+		}
+
+		if got.MintPeriodSeconds != 2592000 {
+			t.Fatalf(
+				"unexpected mint period %d",
+				got.MintPeriodSeconds,
+			)
+		}
+	})
+
+	t.Run("controlled requires mint limit", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_CONTROLLED
+		req.MintLimit = "0"
+		req.MintPeriodSeconds = 2592000
+
+		_, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+
+		if !errors.Is(
+			err,
+			types.ErrInvalidMintLimit,
+		) {
+			t.Fatalf(
+				"expected ErrInvalidMintLimit, got %v",
+				err,
+			)
+		}
+	})
+
+	t.Run("controlled requires period", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_CONTROLLED
+		req.MintLimit = "50"
+		req.MintPeriodSeconds = 0
+
+		_, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+
+		if !errors.Is(
+			err,
+			types.ErrInvalidMintPeriod,
+		) {
+			t.Fatalf(
+				"expected ErrInvalidMintPeriod, got %v",
+				err,
+			)
+		}
+	})
+
+	t.Run("unspecified rejected", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel =
+			types.SupplyModel_SUPPLY_MODEL_UNSPECIFIED
+
+		_, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+
+		if !errors.Is(
+			err,
+			types.ErrInvalidSupplyModel,
+		) {
+			t.Fatalf(
+				"expected ErrInvalidSupplyModel, got %v",
+				err,
+			)
+		}
+	})
+
+	t.Run("unknown enum rejected", func(t *testing.T) {
+		req := validCreateRequest()
+		req.SupplyModel = types.SupplyModel(99)
+
+		_, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+
+		if !errors.Is(
+			err,
+			types.ErrInvalidSupplyModel,
+		) {
+			t.Fatalf(
+				"expected ErrInvalidSupplyModel, got %v",
+				err,
+			)
+		}
+	})
 }

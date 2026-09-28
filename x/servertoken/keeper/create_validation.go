@@ -10,12 +10,16 @@ import (
 )
 
 type validatedCreateServerToken struct {
-	Name          string
-	Symbol        string
-	Subdenom      string
-	Denom         string
-	MaxSupply     sdkmath.Int
-	InitialSupply sdkmath.Int
+	Name              string
+	Symbol            string
+	Subdenom          string
+	Denom             string
+	MaxSupply         sdkmath.Int
+	InitialSupply     sdkmath.Int
+	SupplyModel       types.SupplyModel
+	MintEnabled       bool
+	MintLimit         sdkmath.Int
+	MintPeriodSeconds uint64
 }
 
 func validateCreateServerTokenRequest(
@@ -100,12 +104,95 @@ func validateCreateServerTokenRequest(
 		)
 	}
 
+	mintLimit := sdkmath.ZeroInt()
+	mintEnabled := false
+
+	switch req.SupplyModel {
+	case types.SupplyModel_SUPPLY_MODEL_FIXED:
+		if !initialSupply.Equal(maxSupply) {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidSupply,
+				"fixed supply requires initial supply to equal max supply",
+			)
+		}
+
+		if strings.TrimSpace(req.MintLimit) != "" &&
+			strings.TrimSpace(req.MintLimit) != "0" {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidMintLimit,
+				"fixed supply cannot define a mint limit",
+			)
+		}
+
+		if req.MintPeriodSeconds != 0 {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidMintPeriod,
+				"fixed supply cannot define a mint period",
+			)
+		}
+
+		mintEnabled = false
+
+	case types.SupplyModel_SUPPLY_MODEL_CAPPED:
+		if strings.TrimSpace(req.MintLimit) != "" &&
+			strings.TrimSpace(req.MintLimit) != "0" {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidMintLimit,
+				"capped supply cannot define a mint limit",
+			)
+		}
+
+		if req.MintPeriodSeconds != 0 {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidMintPeriod,
+				"capped supply cannot define a mint period",
+			)
+		}
+
+		mintEnabled = true
+
+	case types.SupplyModel_SUPPLY_MODEL_CONTROLLED:
+		mintLimitString := strings.TrimSpace(
+			req.MintLimit,
+		)
+
+		parsedMintLimit, ok := sdkmath.NewIntFromString(
+			mintLimitString,
+		)
+		if !ok || !parsedMintLimit.IsPositive() {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidMintLimit,
+				"controlled supply requires a positive mint limit",
+			)
+		}
+
+		if req.MintPeriodSeconds == 0 {
+			return validatedCreateServerToken{}, errorsmod.Wrap(
+				types.ErrInvalidMintPeriod,
+				"controlled supply requires a positive mint period",
+			)
+		}
+
+		mintLimit = parsedMintLimit
+		mintEnabled = true
+
+	default:
+		return validatedCreateServerToken{}, errorsmod.Wrap(
+			types.ErrInvalidSupplyModel,
+			"supply model must be fixed, capped, or controlled",
+		)
+	}
+
 	return validatedCreateServerToken{
-		Name:          name,
-		Symbol:        symbol,
-		Subdenom:      subdenom,
-		Denom:         denom,
-		MaxSupply:     maxSupply,
-		InitialSupply: initialSupply,
+		Name:              name,
+		Symbol:            symbol,
+		Subdenom:          subdenom,
+		Denom:             denom,
+		MaxSupply:         maxSupply,
+		InitialSupply:     initialSupply,
+		SupplyModel:       req.SupplyModel,
+		MintEnabled:       mintEnabled,
+		MintLimit:         mintLimit,
+		MintPeriodSeconds: req.MintPeriodSeconds,
 	}, nil
 }
