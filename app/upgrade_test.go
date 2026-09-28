@@ -44,16 +44,12 @@ func TestUpgradeInitializesServerTokenModule(t *testing.T) {
 
 	fromVM := testApp.ModuleManager.GetVersionMap()
 
-	// Simulate pre-upgrade mainnet:
-	// neither x/server nor x/servertoken existed yet.
-	delete(fromVM, servermoduletypes.ModuleName)
-	delete(fromVM, servertokenmoduletypes.ModuleName)
+	// Mainnet already has x/server.
+	serverVersionBefore, ok := fromVM[servermoduletypes.ModuleName]
+	require.True(t, ok)
 
-	require.NotContains(
-		t,
-		fromVM,
-		servermoduletypes.ModuleName,
-	)
+	// x/servertoken is the new module introduced by this upgrade.
+	delete(fromVM, servertokenmoduletypes.ModuleName)
 
 	require.NotContains(
 		t,
@@ -68,9 +64,13 @@ func TestUpgradeInitializesServerTokenModule(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	serverVersion, ok := updatedVM[servermoduletypes.ModuleName]
+	serverVersionAfter, ok := updatedVM[servermoduletypes.ModuleName]
 	require.True(t, ok)
-	require.Equal(t, uint64(1), serverVersion)
+	require.Equal(
+		t,
+		serverVersionBefore,
+		serverVersionAfter,
+	)
 
 	serverTokenVersion, ok := updatedVM[servertokenmoduletypes.ModuleName]
 	require.True(t, ok)

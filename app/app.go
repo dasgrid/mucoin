@@ -46,7 +46,6 @@ import (
 	"mucoin/docs"
 	mucoinmodulekeeper "mucoin/x/mucoin/keeper"
 	servermodulekeeper "mucoin/x/server/keeper"
-	servermoduletypes "mucoin/x/server/types"
 	servertokenmodulekeeper "mucoin/x/servertoken/keeper"
 	servertokenmoduletypes "mucoin/x/servertoken/types"
 )
@@ -224,7 +223,6 @@ func New(
 	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
 		storeUpgrades := &storetypes.StoreUpgrades{
 			Added: []string{
-				servermoduletypes.StoreKey,
 				servertokenmoduletypes.StoreKey,
 			},
 			Deleted: []string{
