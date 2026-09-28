@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -38,6 +39,7 @@ type mockServerTokenBankKeeper struct {
 	lastSendFrom         sdk.AccAddress
 	lastSendToModule     string
 	lastSendAccountCoins sdk.Coins
+	sendAccountErr       error
 }
 
 func (m *mockServerTokenBankKeeper) SpendableCoins(
@@ -137,6 +139,11 @@ func (m *mockServerTokenBankKeeper) SendCoinsFromAccountToModule(
 	m.lastSendFrom = sender
 	m.lastSendToModule = moduleName
 	m.lastSendAccountCoins = coins
+
+	if m.sendAccountErr != nil {
+		return m.sendAccountErr
+	}
+
 	return nil
 }
 
@@ -793,6 +800,232 @@ func TestCreateServerTokenControlledSupplyModel(
 			"expected period start %d, got %d",
 			blockTime.Unix(),
 			token.MintPeriodStart,
+		)
+	}
+}
+
+func TestCreateServerTokenChargesCreationFee(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	bankKeeper := &mockServerTokenBankKeeper{}
+	f.keeper.bankKeeper = bankKeeper
+
+	owner := serverTokenTestAddress(t, f, 140)
+
+	addTestServer(
+		f,
+		1,
+		owner,
+		servertypes.ServerStatus_SERVER_STATUS_ACTIVE,
+	)
+
+	msg := validCreateRequest()
+	msg.Creator = owner
+	msg.ServerId = 1
+	msg.InitialSupply = "0"
+
+	ms := NewMsgServerImpl(f.keeper)
+
+	_, err := ms.CreateServerToken(
+		f.ctx,
+		msg,
+	)
+	if err != nil {
+		t.Fatalf(
+			"unexpected create error: %v",
+			err,
+		)
+	}
+
+	if bankKeeper.sendAccountCalls != 1 {
+		t.Fatalf(
+			"expected 1 creation fee transfer, got %d",
+			bankKeeper.sendAccountCalls,
+		)
+	}
+
+	if bankKeeper.lastSendToModule != "fee_collector" {
+		t.Fatalf(
+			"expected destination fee_collector, got %q",
+			bankKeeper.lastSendToModule,
+		)
+	}
+
+	ownerBytes, err := f.addressCodec.StringToBytes(
+		owner,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to decode owner: %v",
+			err,
+		)
+	}
+
+	if string(bankKeeper.lastSendFrom) !=
+		string(ownerBytes) {
+		t.Fatal(
+			"unexpected creation fee sender",
+		)
+	}
+
+	if len(bankKeeper.lastSendAccountCoins) != 1 {
+		t.Fatalf(
+			"expected 1 creation fee coin, got %d",
+			len(bankKeeper.lastSendAccountCoins),
+		)
+	}
+
+	feeCoin := bankKeeper.lastSendAccountCoins[0]
+
+	if feeCoin.Denom != types.BaseDenom {
+		t.Fatalf(
+			"expected creation fee denom %q, got %q",
+			types.BaseDenom,
+			feeCoin.Denom,
+		)
+	}
+
+	if feeCoin.Amount.String() !=
+		types.DefaultTokenCreationFee {
+		t.Fatalf(
+			"expected creation fee %s, got %s",
+			types.DefaultTokenCreationFee,
+			feeCoin.Amount.String(),
+		)
+	}
+}
+
+func TestCreateServerTokenZeroCreationFee(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	bankKeeper := &mockServerTokenBankKeeper{}
+	f.keeper.bankKeeper = bankKeeper
+
+	params := types.DefaultParams()
+	params.TokenCreationFee = "0"
+
+	if err := f.keeper.Params.Set(
+		f.ctx,
+		params,
+	); err != nil {
+		t.Fatalf(
+			"failed to set params: %v",
+			err,
+		)
+	}
+
+	owner := serverTokenTestAddress(t, f, 141)
+
+	addTestServer(
+		f,
+		1,
+		owner,
+		servertypes.ServerStatus_SERVER_STATUS_ACTIVE,
+	)
+
+	msg := validCreateRequest()
+	msg.Creator = owner
+	msg.ServerId = 1
+	msg.InitialSupply = "0"
+
+	ms := NewMsgServerImpl(f.keeper)
+
+	_, err := ms.CreateServerToken(
+		f.ctx,
+		msg,
+	)
+	if err != nil {
+		t.Fatalf(
+			"unexpected create error: %v",
+			err,
+		)
+	}
+
+	if bankKeeper.sendAccountCalls != 0 {
+		t.Fatalf(
+			"expected no creation fee transfer, got %d",
+			bankKeeper.sendAccountCalls,
+		)
+	}
+}
+
+func TestCreateServerTokenCreationFeeFailureLeavesNoState(
+	t *testing.T,
+) {
+	f := initCreateServerChecksFixture(t)
+
+	bankKeeper := &mockServerTokenBankKeeper{
+		sendAccountErr: errors.New(
+			"insufficient funds",
+		),
+	}
+	f.keeper.bankKeeper = bankKeeper
+
+	owner := serverTokenTestAddress(t, f, 142)
+
+	addTestServer(
+		f,
+		1,
+		owner,
+		servertypes.ServerStatus_SERVER_STATUS_ACTIVE,
+	)
+
+	msg := validCreateRequest()
+	msg.Creator = owner
+	msg.ServerId = 1
+	msg.InitialSupply = "1000"
+
+	ms := NewMsgServerImpl(f.keeper)
+
+	_, err := ms.CreateServerToken(
+		f.ctx,
+		msg,
+	)
+	if err == nil {
+		t.Fatal(
+			"expected creation fee error",
+		)
+	}
+
+	if bankKeeper.sendAccountCalls != 1 {
+		t.Fatalf(
+			"expected 1 fee transfer attempt, got %d",
+			bankKeeper.sendAccountCalls,
+		)
+	}
+
+	if bankKeeper.mintCalls != 0 {
+		t.Fatalf(
+			"expected no mint calls after fee failure, got %d",
+			bankKeeper.mintCalls,
+		)
+	}
+
+	if bankKeeper.sendModuleCalls != 0 {
+		t.Fatalf(
+			"expected no module-to-account sends after fee failure, got %d",
+			bankKeeper.sendModuleCalls,
+		)
+	}
+
+	if len(bankKeeper.metadata) != 0 {
+		t.Fatalf(
+			"expected no metadata after fee failure, got %d entries",
+			len(bankKeeper.metadata),
+		)
+	}
+
+	_, err = f.keeper.ServerToken.Get(
+		f.ctx,
+		1,
+	)
+	if err == nil {
+		t.Fatal(
+			"expected no stored server token after fee failure",
 		)
 	}
 }

@@ -34,6 +34,14 @@ func (k msgServer) CreateServerToken(
 		return nil, err
 	}
 
+	if err := k.chargeServerTokenCreationFee(
+		ctx,
+		server.Owner,
+		params.TokenCreationFee,
+	); err != nil {
+		return nil, err
+	}
+
 	token := types.ServerToken{
 		ServerId:          req.ServerId,
 		Denom:             validated.Denom,
