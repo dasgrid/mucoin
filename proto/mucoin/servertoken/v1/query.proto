@@ -32,4 +32,15 @@ message QueryTokenRequest {
 
 message QueryTokenResponse {
   ServerToken token = 1 [(gogoproto.nullable) = false];
+
+  // Current on-chain supply obtained from x/bank.
+  string current_supply = 2;
+
+  // Remaining mint allowance for the active controlled period.
+  // Empty or zero for supply models where it does not apply.
+  string remaining_mint = 3;
+
+  // Unix timestamp at which the current controlled emission period ends.
+  // Zero for supply models where it does not apply.
+  int64 period_end = 4;
 }

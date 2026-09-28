@@ -6,4 +6,7 @@ option go_package = "mucoin/x/servertoken/types";
 
 message Params {
   uint32 max_decimals = 1;
+
+  // Token creation fee expressed in the native base denom (umuc).
+  string token_creation_fee = 2;
 }

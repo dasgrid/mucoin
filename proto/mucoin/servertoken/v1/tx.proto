@@ -7,6 +7,7 @@ import "cosmos/msg/v1/msg.proto";
 import "cosmos_proto/cosmos.proto";
 import "gogoproto/gogo.proto";
 import "mucoin/servertoken/v1/params.proto";
+import "mucoin/servertoken/v1/server_token.proto";
 
 option go_package = "mucoin/x/servertoken/types";
 
@@ -54,6 +55,14 @@ message MsgCreateServerToken {
 
   string max_supply = 7;
   string initial_supply = 8;
+
+  SupplyModel supply_model = 9;
+
+  // Used only by SUPPLY_MODEL_CONTROLLED.
+  string mint_limit = 10;
+
+  // Used only by SUPPLY_MODEL_CONTROLLED.
+  uint64 mint_period_seconds = 11;
 }
 
 message MsgCreateServerTokenResponse {

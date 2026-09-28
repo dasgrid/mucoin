@@ -4,6 +4,13 @@ package mucoin.servertoken.v1;
 
 option go_package = "mucoin/x/servertoken/types";
 
+enum SupplyModel {
+  SUPPLY_MODEL_UNSPECIFIED = 0;
+  SUPPLY_MODEL_FIXED = 1;
+  SUPPLY_MODEL_CAPPED = 2;
+  SUPPLY_MODEL_CONTROLLED = 3;
+}
+
 message ServerToken {
   uint64 server_id = 1;
 
@@ -22,4 +29,23 @@ message ServerToken {
   bool burn_enabled = 10;
 
   uint64 created_height = 11;
+
+  SupplyModel supply_model = 12;
+
+  string initial_supply = 13;
+
+  // Used only by SUPPLY_MODEL_CONTROLLED.
+  string mint_limit = 14;
+
+  // Length of one controlled emission period in seconds.
+  // Used only by SUPPLY_MODEL_CONTROLLED.
+  uint64 mint_period_seconds = 15;
+
+  // Amount minted during the current controlled emission period.
+  // Used only by SUPPLY_MODEL_CONTROLLED.
+  string minted_in_period = 16;
+
+  // Unix timestamp marking the start of the current emission period.
+  // Used only by SUPPLY_MODEL_CONTROLLED.
+  int64 mint_period_start = 17;
 }
