@@ -43,6 +43,7 @@ func storeMintTestToken(
 			MaxSupply:   "1000",
 			MintEnabled: true,
 			BurnEnabled: true,
+			SupplyModel: types.SupplyModel_SUPPLY_MODEL_CAPPED,
 		},
 	)
 	if err != nil {

@@ -15,9 +15,12 @@ import (
 )
 
 type validatedMintServerToken struct {
-	Token     types.ServerToken
-	Amount    sdkmath.Int
-	Recipient string
+	Token              types.ServerToken
+	Amount             sdkmath.Int
+	Recipient          string
+	MintedInPeriod     sdkmath.Int
+	MintPeriodStart    int64
+	UpdateMintTracking bool
 }
 
 func (k Keeper) validateMintServerTokenRequest(
@@ -190,9 +193,47 @@ func (k Keeper) validateMintServerTokenRequest(
 		)
 	}
 
+	updateMintTracking := false
+	mintedInPeriod := sdkmath.ZeroInt()
+	mintPeriodStart := int64(0)
+
+	switch token.SupplyModel {
+	case types.SupplyModel_SUPPLY_MODEL_CAPPED:
+		// No periodic emission restriction.
+
+	case types.SupplyModel_SUPPLY_MODEL_CONTROLLED:
+		emission, err := validateControlledEmission(
+			ctx,
+			token,
+			amount,
+		)
+		if err != nil {
+			return validatedMintServerToken{}, err
+		}
+
+		updateMintTracking = true
+		mintedInPeriod = emission.MintedInPeriod
+		mintPeriodStart = emission.PeriodStart
+
+	case types.SupplyModel_SUPPLY_MODEL_FIXED:
+		return validatedMintServerToken{}, errorsmod.Wrap(
+			types.ErrMintDisabled,
+			"fixed supply tokens cannot mint",
+		)
+
+	default:
+		return validatedMintServerToken{}, errorsmod.Wrap(
+			types.ErrInvalidSupplyModel,
+			"stored supply model is invalid",
+		)
+	}
+
 	return validatedMintServerToken{
-		Token:     token,
-		Amount:    amount,
-		Recipient: recipient,
+		Token:              token,
+		Amount:             amount,
+		Recipient:          recipient,
+		MintedInPeriod:     mintedInPeriod,
+		MintPeriodStart:    mintPeriodStart,
+		UpdateMintTracking: updateMintTracking,
 	}, nil
 }

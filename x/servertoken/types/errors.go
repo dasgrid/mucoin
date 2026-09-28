@@ -22,4 +22,5 @@ var (
 	ErrInvalidSupplyModel = errorsmod.Register(ModuleName, 1316, "invalid supply model")
 	ErrInvalidMintLimit   = errorsmod.Register(ModuleName, 1317, "invalid mint limit")
 	ErrInvalidMintPeriod  = errorsmod.Register(ModuleName, 1318, "invalid mint period")
+	ErrMintLimitExceeded  = errorsmod.Register(ModuleName, 1319, "mint limit exceeded")
 )
