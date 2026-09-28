@@ -46,7 +46,21 @@ func (q queryServer) Token(
 		)
 	}
 
+	queryState, err := q.k.calculateTokenQueryState(
+		ctx,
+		token,
+	)
+	if err != nil {
+		return nil, status.Error(
+			codes.Internal,
+			"failed to calculate server token state",
+		)
+	}
+
 	return &types.QueryTokenResponse{
-		Token: token,
+		Token:         token,
+		CurrentSupply: queryState.CurrentSupply,
+		RemainingMint: queryState.RemainingMint,
+		PeriodEnd:     queryState.PeriodEnd,
 	}, nil
 }
