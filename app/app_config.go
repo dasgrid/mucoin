@@ -78,7 +78,13 @@ var (
 		{Account: icatypes.ModuleName},
 		{Account: mucoinmoduletypes.ModuleName},
 		{Account: servermoduletypes.ModuleName},
-		{Account: servertokenmoduletypes.ModuleName},
+		{
+			Account: servertokenmoduletypes.ModuleName,
+			Permissions: []string{
+				authtypes.Minter,
+				authtypes.Burner,
+			},
+		},
 	}
 
 	// blocked account addresses
