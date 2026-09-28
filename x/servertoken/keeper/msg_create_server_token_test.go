@@ -16,6 +16,8 @@ import (
 type mockServerTokenBankKeeper struct {
 	metadata []banktypes.Metadata
 
+	supply map[string]sdkmath.Int
+
 	mintCalls int
 	burnCalls int
 
@@ -39,9 +41,17 @@ func (m *mockServerTokenBankKeeper) GetSupply(
 	_ context.Context,
 	denom string,
 ) sdk.Coin {
+	amount := sdkmath.ZeroInt()
+
+	if m.supply != nil {
+		if value, ok := m.supply[denom]; ok {
+			amount = value
+		}
+	}
+
 	return sdk.NewCoin(
 		denom,
-		sdkmath.ZeroInt(),
+		amount,
 	)
 }
 
