@@ -4,11 +4,11 @@ import (
 	"context"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
 	servertypes "mucoin/x/server/types"
 )
 
-// ServerKeeper defines the x/server functionality required by x/servertoken.
 type ServerKeeper interface {
 	GetServer(
 		context.Context,
@@ -16,12 +16,45 @@ type ServerKeeper interface {
 	) (servertypes.Server, error)
 }
 
-// BankKeeper defines the bank functionality required by x/servertoken.
-//
-// Mint/burn methods will be added only when the monetary logic is implemented.
 type BankKeeper interface {
 	SpendableCoins(
 		context.Context,
 		sdk.AccAddress,
 	) sdk.Coins
+
+	GetSupply(
+		ctx context.Context,
+		denom string,
+	) sdk.Coin
+
+	SetDenomMetaData(
+		ctx context.Context,
+		metadata banktypes.Metadata,
+	)
+
+	MintCoins(
+		ctx context.Context,
+		moduleName string,
+		amt sdk.Coins,
+	) error
+
+	BurnCoins(
+		ctx context.Context,
+		moduleName string,
+		amt sdk.Coins,
+	) error
+
+	SendCoinsFromModuleToAccount(
+		ctx context.Context,
+		senderModule string,
+		recipientAddr sdk.AccAddress,
+		amt sdk.Coins,
+	) error
+
+	SendCoinsFromAccountToModule(
+		ctx context.Context,
+		senderAddr sdk.AccAddress,
+		recipientModule string,
+		amt sdk.Coins,
+	) error
 }
