@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"mucoin/x/servertoken/types"
@@ -72,6 +73,145 @@ func TestValidateCreateServerTokenRequest(t *testing.T) {
 		}
 	})
 
+	t.Run("name at minimum length", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Name = "MU"
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Name != "MU" {
+			t.Fatalf("unexpected name %q", got.Name)
+		}
+	})
+
+	t.Run("name at maximum length", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Name = strings.Repeat("N", maxTokenNameLength)
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Name != req.Name {
+			t.Fatalf("unexpected name %q", got.Name)
+		}
+	})
+
+	t.Run("symbol at maximum length", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Symbol = strings.Repeat("S", maxTokenSymbolLength)
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Symbol != req.Symbol {
+			t.Fatalf("unexpected symbol %q", got.Symbol)
+		}
+	})
+
+	t.Run("unicode name at maximum character length", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Name = strings.Repeat("é", maxTokenNameLength)
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Name != req.Name {
+			t.Fatalf("unexpected name %q", got.Name)
+		}
+	})
+
+	t.Run("name allows unicode letters", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Name = "MüCoin Gold"
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Name != req.Name {
+			t.Fatalf("unexpected name %q", got.Name)
+		}
+	})
+
+	t.Run("name allows hyphen", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Name = "MU-Classic"
+
+		_, err := validateCreateServerTokenRequest(req, params)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("name allows apostrophe", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Name = "Dragon's Coin"
+
+		_, err := validateCreateServerTokenRequest(req, params)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("subdenom at minimum length", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Subdenom = "abc"
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Subdenom != "abc" {
+			t.Fatalf("unexpected subdenom %q", got.Subdenom)
+		}
+	})
+
+	t.Run("subdenom at maximum length", func(t *testing.T) {
+		req := validCreateRequest()
+		req.Subdenom = strings.Repeat("a", maxTokenSubdenomLength)
+
+		got, err := validateCreateServerTokenRequest(
+			req,
+			params,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+
+		if got.Subdenom != req.Subdenom {
+			t.Fatalf("unexpected subdenom %q", got.Subdenom)
+		}
+	})
+
 	tests := []struct {
 		name      string
 		mutate    func(*types.MsgCreateServerToken)
@@ -97,6 +237,174 @@ func TestValidateCreateServerTokenRequest(t *testing.T) {
 				req.Symbol = ""
 			},
 			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "whitespace symbol",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "   "
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "name below minimum length",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = "A"
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "name exceeds maximum length",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = strings.Repeat("N", maxTokenNameLength+1)
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "unicode name exceeds maximum character length",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = strings.Repeat("é", maxTokenNameLength+1)
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "symbol exceeds maximum length",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = strings.Repeat("S", maxTokenSymbolLength+1)
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol too short",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "M"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol lowercase",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "mucom"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol starts with number",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "1MUC"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol contains dash",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "MU-COM"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol contains underscore",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "MU_COM"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol contains space",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "MU COM"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "symbol contains unicode",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Symbol = "MÜC"
+			},
+			wantError: types.ErrInvalidSymbol,
+		},
+		{
+			name: "name contains emoji",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = "MU Coin 🚀"
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "name contains newline",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = "MU\nCoin"
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "name contains tab",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = "MU\tCoin"
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "name contains unsupported symbol",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Name = "MU@Coin"
+			},
+			wantError: types.ErrInvalidName,
+		},
+		{
+			name: "subdenom too short",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "ab"
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom too long",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = strings.Repeat("a", maxTokenSubdenomLength+1)
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom uppercase",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "Mucoin"
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom starts with number",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "1coin"
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom contains dash",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "mu-coin"
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom contains underscore",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "mu_coin"
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom contains space",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "mu coin"
+			},
+			wantError: types.ErrInvalidSubdenom,
+		},
+		{
+			name: "subdenom contains unicode",
+			mutate: func(req *types.MsgCreateServerToken) {
+				req.Subdenom = "mücoin"
+			},
+			wantError: types.ErrInvalidSubdenom,
 		},
 		{
 			name: "invalid subdenom",

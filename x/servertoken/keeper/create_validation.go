@@ -1,13 +1,45 @@
 package keeper
 
 import (
+	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	errorsmod "cosmossdk.io/errors"
 	sdkmath "cosmossdk.io/math"
 
 	"mucoin/x/servertoken/types"
 )
+
+const (
+	minTokenNameLength     = 2
+	maxTokenNameLength     = 32
+	maxTokenSymbolLength   = 8
+	minTokenSubdenomLength = 3
+	maxTokenSubdenomLength = 32
+)
+
+var (
+	tokenSymbolPattern   = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,7}$`)
+	tokenSubdenomPattern = regexp.MustCompile(`^[a-z][a-z0-9]{2,31}$`)
+)
+
+func isValidTokenName(name string) bool {
+	for _, r := range name {
+		if unicode.IsLetter(r) ||
+			unicode.IsNumber(r) ||
+			r == ' ' ||
+			r == '-' ||
+			r == '\'' {
+			continue
+		}
+
+		return false
+	}
+
+	return true
+}
 
 type validatedCreateServerToken struct {
 	Name              string
@@ -48,6 +80,23 @@ func validateCreateServerTokenRequest(
 		)
 	}
 
+	nameLength := utf8.RuneCountInString(name)
+	if nameLength < minTokenNameLength || nameLength > maxTokenNameLength {
+		return validatedCreateServerToken{}, errorsmod.Wrapf(
+			types.ErrInvalidName,
+			"name must be between %d and %d characters",
+			minTokenNameLength,
+			maxTokenNameLength,
+		)
+	}
+
+	if !isValidTokenName(name) {
+		return validatedCreateServerToken{}, errorsmod.Wrap(
+			types.ErrInvalidName,
+			"name may contain only letters, numbers, spaces, hyphens, or apostrophes",
+		)
+	}
+
 	symbol := strings.TrimSpace(req.Symbol)
 	if symbol == "" {
 		return validatedCreateServerToken{}, errorsmod.Wrap(
@@ -56,7 +105,31 @@ func validateCreateServerTokenRequest(
 		)
 	}
 
+	if utf8.RuneCountInString(symbol) > maxTokenSymbolLength {
+		return validatedCreateServerToken{}, errorsmod.Wrapf(
+			types.ErrInvalidSymbol,
+			"symbol cannot exceed %d characters",
+			maxTokenSymbolLength,
+		)
+	}
+
+	if !tokenSymbolPattern.MatchString(symbol) {
+		return validatedCreateServerToken{}, errorsmod.Wrap(
+			types.ErrInvalidSymbol,
+			"symbol must be 2-8 characters, start with A-Z, and contain only A-Z or 0-9",
+		)
+	}
+
 	subdenom := strings.TrimSpace(req.Subdenom)
+
+	if !tokenSubdenomPattern.MatchString(subdenom) {
+		return validatedCreateServerToken{}, errorsmod.Wrapf(
+			types.ErrInvalidSubdenom,
+			"subdenom must be %d-%d characters, start with a-z, and contain only a-z or 0-9",
+			minTokenSubdenomLength,
+			maxTokenSubdenomLength,
+		)
+	}
 
 	denom, err := buildServerTokenDenom(
 		req.ServerId,
