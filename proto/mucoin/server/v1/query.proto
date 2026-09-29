@@ -29,6 +29,11 @@ service Query {
     option (google.api.http).get = "/mucoin/server/v1/servers/owner/{owner}";
   }
 
+  rpc ServersByStatus(QueryServersByStatusRequest)
+      returns (QueryServersByStatusResponse) {
+    option (google.api.http).get = "/mucoin/server/v1/servers/status/{status}";
+  }
+
   rpc RegistrationPool(QueryRegistrationPoolRequest)
       returns (QueryRegistrationPoolResponse) {
     option (google.api.http).get = "/mucoin/server/v1/registration_pool";
@@ -64,6 +69,16 @@ message QueryServersByOwnerRequest {
 }
 
 message QueryServersByOwnerResponse {
+  repeated Server servers = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryServersByStatusRequest {
+  ServerStatus status = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryServersByStatusResponse {
   repeated Server servers = 1 [(gogoproto.nullable) = false];
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }

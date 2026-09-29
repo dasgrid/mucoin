@@ -102,6 +102,16 @@ func TestRegisterServerSuccess(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, ownerIndexed)
 
+	statusIndexed, err := f.keeper.ServerByStatus.Has(
+		ctx,
+		collections.Join(
+			types.ServerStatus_SERVER_STATUS_PENDING.String(),
+			res.Id,
+		),
+	)
+	require.NoError(t, err)
+	require.True(t, statusIndexed)
+
 	events := sdk.UnwrapSDKContext(ctx).EventManager().Events()
 
 	found := false

@@ -46,10 +46,7 @@ func (q queryServer) Token(
 		)
 	}
 
-	queryState, err := q.k.calculateTokenQueryState(
-		ctx,
-		token,
-	)
+	response, err := q.tokenQueryResponse(ctx, token)
 	if err != nil {
 		return nil, status.Error(
 			codes.Internal,
@@ -57,10 +54,5 @@ func (q queryServer) Token(
 		)
 	}
 
-	return &types.QueryTokenResponse{
-		Token:         token,
-		CurrentSupply: queryState.CurrentSupply,
-		RemainingMint: queryState.RemainingMint,
-		PeriodEnd:     queryState.PeriodEnd,
-	}, nil
+	return &response, nil
 }

@@ -19,8 +19,9 @@ const (
 var ParamsKey = collections.NewPrefix("p_server")
 
 var (
-	ServerKey        = collections.NewPrefix("server/value/")
-	ServerCountKey   = collections.NewPrefix("server/count/")
-	ServerByNameKey  = collections.NewPrefix("server/by_name/")
-	ServerByOwnerKey = collections.NewPrefix("server/by_owner/")
+	ServerKey         = collections.NewPrefix("server/value/")
+	ServerCountKey    = collections.NewPrefix("server/count/")
+	ServerByNameKey   = collections.NewPrefix("server/by_name/")
+	ServerByOwnerKey  = collections.NewPrefix("server/by_owner/")
+	ServerByStatusKey = collections.NewPrefix("server/by_status/")
 )

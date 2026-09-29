@@ -6,6 +6,7 @@ package types
 import (
 	context "context"
 	fmt "fmt"
+	query "github.com/cosmos/cosmos-sdk/types/query"
 	_ "github.com/cosmos/gogoproto/gogoproto"
 	grpc1 "github.com/cosmos/gogoproto/grpc"
 	proto "github.com/cosmos/gogoproto/proto"
@@ -226,45 +227,310 @@ func (m *QueryTokenResponse) GetPeriodEnd() int64 {
 	return 0
 }
 
+type QueryTokensRequest struct {
+	Pagination *query.PageRequest `protobuf:"bytes,1,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryTokensRequest) Reset()         { *m = QueryTokensRequest{} }
+func (m *QueryTokensRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryTokensRequest) ProtoMessage()    {}
+func (*QueryTokensRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_61f5b149432603b8, []int{4}
+}
+func (m *QueryTokensRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTokensRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTokensRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTokensRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTokensRequest.Merge(m, src)
+}
+func (m *QueryTokensRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTokensRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTokensRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTokensRequest proto.InternalMessageInfo
+
+func (m *QueryTokensRequest) GetPagination() *query.PageRequest {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+type QueryTokensResponse struct {
+	Tokens     []QueryTokenResponse `protobuf:"bytes,1,rep,name=tokens,proto3" json:"tokens"`
+	Pagination *query.PageResponse  `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryTokensResponse) Reset()         { *m = QueryTokensResponse{} }
+func (m *QueryTokensResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryTokensResponse) ProtoMessage()    {}
+func (*QueryTokensResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_61f5b149432603b8, []int{5}
+}
+func (m *QueryTokensResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTokensResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTokensResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTokensResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTokensResponse.Merge(m, src)
+}
+func (m *QueryTokensResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTokensResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTokensResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTokensResponse proto.InternalMessageInfo
+
+func (m *QueryTokensResponse) GetTokens() []QueryTokenResponse {
+	if m != nil {
+		return m.Tokens
+	}
+	return nil
+}
+
+func (m *QueryTokensResponse) GetPagination() *query.PageResponse {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+type QueryTokenByDenomRequest struct {
+	Denom string `protobuf:"bytes,1,opt,name=denom,proto3" json:"denom,omitempty"`
+}
+
+func (m *QueryTokenByDenomRequest) Reset()         { *m = QueryTokenByDenomRequest{} }
+func (m *QueryTokenByDenomRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryTokenByDenomRequest) ProtoMessage()    {}
+func (*QueryTokenByDenomRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_61f5b149432603b8, []int{6}
+}
+func (m *QueryTokenByDenomRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTokenByDenomRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTokenByDenomRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTokenByDenomRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTokenByDenomRequest.Merge(m, src)
+}
+func (m *QueryTokenByDenomRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTokenByDenomRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTokenByDenomRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTokenByDenomRequest proto.InternalMessageInfo
+
+func (m *QueryTokenByDenomRequest) GetDenom() string {
+	if m != nil {
+		return m.Denom
+	}
+	return ""
+}
+
+type QueryTokensByAdminRequest struct {
+	Admin      string             `protobuf:"bytes,1,opt,name=admin,proto3" json:"admin,omitempty"`
+	Pagination *query.PageRequest `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryTokensByAdminRequest) Reset()         { *m = QueryTokensByAdminRequest{} }
+func (m *QueryTokensByAdminRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryTokensByAdminRequest) ProtoMessage()    {}
+func (*QueryTokensByAdminRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_61f5b149432603b8, []int{7}
+}
+func (m *QueryTokensByAdminRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTokensByAdminRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTokensByAdminRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTokensByAdminRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTokensByAdminRequest.Merge(m, src)
+}
+func (m *QueryTokensByAdminRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTokensByAdminRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTokensByAdminRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTokensByAdminRequest proto.InternalMessageInfo
+
+func (m *QueryTokensByAdminRequest) GetAdmin() string {
+	if m != nil {
+		return m.Admin
+	}
+	return ""
+}
+
+func (m *QueryTokensByAdminRequest) GetPagination() *query.PageRequest {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
+type QueryTokensByAdminResponse struct {
+	Tokens     []QueryTokenResponse `protobuf:"bytes,1,rep,name=tokens,proto3" json:"tokens"`
+	Pagination *query.PageResponse  `protobuf:"bytes,2,opt,name=pagination,proto3" json:"pagination,omitempty"`
+}
+
+func (m *QueryTokensByAdminResponse) Reset()         { *m = QueryTokensByAdminResponse{} }
+func (m *QueryTokensByAdminResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryTokensByAdminResponse) ProtoMessage()    {}
+func (*QueryTokensByAdminResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_61f5b149432603b8, []int{8}
+}
+func (m *QueryTokensByAdminResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTokensByAdminResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTokensByAdminResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTokensByAdminResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTokensByAdminResponse.Merge(m, src)
+}
+func (m *QueryTokensByAdminResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTokensByAdminResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTokensByAdminResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTokensByAdminResponse proto.InternalMessageInfo
+
+func (m *QueryTokensByAdminResponse) GetTokens() []QueryTokenResponse {
+	if m != nil {
+		return m.Tokens
+	}
+	return nil
+}
+
+func (m *QueryTokensByAdminResponse) GetPagination() *query.PageResponse {
+	if m != nil {
+		return m.Pagination
+	}
+	return nil
+}
+
 func init() {
 	proto.RegisterType((*QueryParamsRequest)(nil), "mucoin.servertoken.v1.QueryParamsRequest")
 	proto.RegisterType((*QueryParamsResponse)(nil), "mucoin.servertoken.v1.QueryParamsResponse")
 	proto.RegisterType((*QueryTokenRequest)(nil), "mucoin.servertoken.v1.QueryTokenRequest")
 	proto.RegisterType((*QueryTokenResponse)(nil), "mucoin.servertoken.v1.QueryTokenResponse")
+	proto.RegisterType((*QueryTokensRequest)(nil), "mucoin.servertoken.v1.QueryTokensRequest")
+	proto.RegisterType((*QueryTokensResponse)(nil), "mucoin.servertoken.v1.QueryTokensResponse")
+	proto.RegisterType((*QueryTokenByDenomRequest)(nil), "mucoin.servertoken.v1.QueryTokenByDenomRequest")
+	proto.RegisterType((*QueryTokensByAdminRequest)(nil), "mucoin.servertoken.v1.QueryTokensByAdminRequest")
+	proto.RegisterType((*QueryTokensByAdminResponse)(nil), "mucoin.servertoken.v1.QueryTokensByAdminResponse")
 }
 
 func init() { proto.RegisterFile("mucoin/servertoken/v1/query.proto", fileDescriptor_61f5b149432603b8) }
 
 var fileDescriptor_61f5b149432603b8 = []byte{
-	// 445 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x8c, 0x92, 0x41, 0x8b, 0x13, 0x31,
-	0x14, 0xc7, 0x27, 0xdd, 0xb6, 0xd8, 0x88, 0x82, 0x71, 0x85, 0x61, 0xb4, 0xb3, 0x75, 0x60, 0x61,
-	0xaa, 0x30, 0xb1, 0xab, 0x37, 0xc1, 0xc3, 0x82, 0x07, 0x0f, 0x82, 0xce, 0x7a, 0xf2, 0x32, 0x8c,
-	0x3b, 0x61, 0x08, 0xee, 0x24, 0xd9, 0x24, 0x53, 0x2c, 0xe2, 0xc5, 0x83, 0x57, 0x05, 0xbf, 0x81,
-	0xdf, 0xc4, 0x5b, 0x8f, 0x05, 0x2f, 0x9e, 0x44, 0x5a, 0x3f, 0x88, 0x4c, 0x12, 0x4b, 0x8b, 0x6d,
-	0xe9, 0x2d, 0xf9, 0xf3, 0xff, 0xbf, 0xf7, 0xcb, 0x7b, 0x81, 0x77, 0xab, 0xfa, 0x9c, 0x53, 0x86,
-	0x15, 0x91, 0x63, 0x22, 0x35, 0x7f, 0x4b, 0x18, 0x1e, 0x8f, 0xf0, 0x65, 0x4d, 0xe4, 0x24, 0x11,
-	0x92, 0x6b, 0x8e, 0x6e, 0x59, 0x4b, 0xb2, 0x62, 0x49, 0xc6, 0xa3, 0xe0, 0x4e, 0xc9, 0x79, 0x79,
-	0x41, 0x70, 0x2e, 0x28, 0xce, 0x19, 0xe3, 0x3a, 0xd7, 0x94, 0x33, 0x65, 0x43, 0xc1, 0x61, 0xc9,
-	0x4b, 0x6e, 0x8e, 0xb8, 0x39, 0x39, 0x35, 0xda, 0xdc, 0x4d, 0xe4, 0x32, 0xaf, 0xfe, 0x25, 0xe3,
-	0xcd, 0x1e, 0x7b, 0xcd, 0x6c, 0x7b, 0xe3, 0x8c, 0x0e, 0x21, 0x7a, 0xd9, 0x70, 0xbe, 0x30, 0xf1,
-	0x94, 0x5c, 0xd6, 0x44, 0xe9, 0x28, 0x85, 0x37, 0xd7, 0x54, 0x25, 0x38, 0x53, 0x04, 0x3d, 0x86,
-	0x5d, 0xdb, 0xc6, 0x07, 0x03, 0x10, 0x5f, 0x3d, 0xe9, 0x27, 0x1b, 0x9f, 0x95, 0xd8, 0xd8, 0x69,
-	0x7b, 0xfa, 0xeb, 0xc8, 0x4b, 0x5d, 0x24, 0x7a, 0x00, 0x6f, 0x98, 0x9a, 0xaf, 0x1a, 0x97, 0x6b,
-	0x84, 0x6e, 0xc3, 0x9e, 0x83, 0xa2, 0x85, 0x29, 0xda, 0x4e, 0xaf, 0x58, 0xe1, 0x59, 0x11, 0x7d,
-	0x07, 0x0e, 0xce, 0x45, 0x1c, 0xc5, 0x13, 0xd8, 0x31, 0x9d, 0x1c, 0x44, 0xb4, 0x05, 0xe2, 0xcc,
-	0x5c, 0x4d, 0xd4, 0x91, 0xd8, 0x18, 0x3a, 0x86, 0xd7, 0xcf, 0x6b, 0x29, 0x09, 0xd3, 0x99, 0xaa,
-	0x85, 0xb8, 0x98, 0xf8, 0xad, 0x01, 0x88, 0x7b, 0xe9, 0x35, 0xa7, 0x9e, 0x19, 0xb1, 0xb1, 0x49,
-	0x52, 0xe5, 0x94, 0x51, 0x56, 0x66, 0x15, 0x65, 0xda, 0x3f, 0xb0, 0xb6, 0xa5, 0xfa, 0x9c, 0x32,
-	0x8d, 0xfa, 0x10, 0x0a, 0x22, 0x29, 0x2f, 0x32, 0xc2, 0x0a, 0xbf, 0x3d, 0x00, 0xf1, 0x41, 0xda,
-	0xb3, 0xca, 0x53, 0x56, 0x9c, 0x7c, 0x6b, 0xc1, 0x8e, 0x79, 0x03, 0xfa, 0x04, 0x60, 0xd7, 0x0e,
-	0x06, 0x0d, 0xb7, 0x20, 0xff, 0xbf, 0x89, 0xe0, 0xde, 0x3e, 0x56, 0x3b, 0x98, 0xe8, 0xf8, 0xe3,
-	0x8f, 0x3f, 0x5f, 0x5b, 0x47, 0xa8, 0x8f, 0x77, 0x7d, 0x11, 0xf4, 0x19, 0xc0, 0x8e, 0x19, 0x0b,
-	0x8a, 0x77, 0x15, 0x5f, 0xdd, 0x53, 0x30, 0xdc, 0xc3, 0xe9, 0x28, 0x46, 0x86, 0xe2, 0x3e, 0x1a,
-	0x6e, 0xa1, 0x30, 0x07, 0x85, 0xdf, 0x2f, 0xf7, 0xfe, 0xe1, 0xf4, 0xd1, 0x74, 0x1e, 0x82, 0xd9,
-	0x3c, 0x04, 0xbf, 0xe7, 0x21, 0xf8, 0xb2, 0x08, 0xbd, 0xd9, 0x22, 0xf4, 0x7e, 0x2e, 0x42, 0xef,
-	0x75, 0xe0, 0x6a, 0xbc, 0x5b, 0xab, 0xa2, 0x27, 0x82, 0xa8, 0x37, 0x5d, 0xf3, 0x83, 0x1f, 0xfe,
-	0x0d, 0x00, 0x00, 0xff, 0xff, 0x89, 0x9e, 0xb5, 0x2d, 0x7f, 0x03, 0x00, 0x00,
+	// 691 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xcc, 0x55, 0xc1, 0x6e, 0xd3, 0x4c,
+	0x10, 0xce, 0xa6, 0x4d, 0xf4, 0x67, 0xfb, 0x17, 0x89, 0xa5, 0x48, 0x21, 0xd0, 0xb4, 0x58, 0x2a,
+	0x75, 0x5b, 0xd5, 0x5b, 0xb7, 0xdc, 0x90, 0x90, 0x88, 0x80, 0x8a, 0x03, 0x52, 0x71, 0x39, 0x21,
+	0x24, 0xcb, 0xa9, 0x57, 0x96, 0x45, 0xbd, 0xeb, 0xda, 0x4e, 0x84, 0x55, 0xf5, 0xc2, 0x81, 0x2b,
+	0x48, 0x9c, 0x78, 0x02, 0xc4, 0x85, 0x77, 0xe0, 0xd6, 0x63, 0x25, 0x2e, 0x9c, 0x10, 0x6a, 0x79,
+	0x03, 0x5e, 0x00, 0x79, 0x76, 0xdd, 0xda, 0x90, 0x26, 0x29, 0x27, 0x4e, 0xf1, 0x8c, 0xe7, 0x9b,
+	0xf9, 0xe6, 0x9b, 0x19, 0x07, 0xdf, 0x0c, 0x7a, 0x3b, 0xc2, 0xe7, 0x34, 0x66, 0x51, 0x9f, 0x45,
+	0x89, 0x78, 0xc1, 0x38, 0xed, 0x9b, 0x74, 0xaf, 0xc7, 0xa2, 0xd4, 0x08, 0x23, 0x91, 0x08, 0x72,
+	0x55, 0x86, 0x18, 0x85, 0x10, 0xa3, 0x6f, 0xb6, 0x96, 0x77, 0x44, 0x1c, 0x88, 0x98, 0x76, 0x9d,
+	0x98, 0xc9, 0x78, 0xda, 0x37, 0xbb, 0x2c, 0x71, 0x4c, 0x1a, 0x3a, 0x9e, 0xcf, 0x9d, 0xc4, 0x17,
+	0x5c, 0xa6, 0x68, 0xdd, 0xf0, 0x84, 0xf0, 0x76, 0x19, 0x75, 0x42, 0x9f, 0x3a, 0x9c, 0x8b, 0x04,
+	0x5e, 0xc6, 0xea, 0xed, 0x8c, 0x27, 0x3c, 0x01, 0x8f, 0x34, 0x7b, 0x52, 0x5e, 0x6d, 0x30, 0xb3,
+	0xd0, 0x89, 0x9c, 0x20, 0x47, 0xea, 0x83, 0x63, 0xa4, 0x69, 0x4b, 0xaa, 0x10, 0xa9, 0xcd, 0x60,
+	0xf2, 0x24, 0xe3, 0xb8, 0x05, 0x70, 0x8b, 0xed, 0xf5, 0x58, 0x9c, 0x68, 0x16, 0xbe, 0x52, 0xf2,
+	0xc6, 0xa1, 0xe0, 0x31, 0x23, 0x77, 0x70, 0x5d, 0x96, 0x69, 0xa2, 0x79, 0xa4, 0x4f, 0xad, 0xcf,
+	0x1a, 0x03, 0x25, 0x30, 0x24, 0xac, 0x33, 0x79, 0xf8, 0x6d, 0xae, 0x62, 0x29, 0x88, 0xb6, 0x86,
+	0x2f, 0x43, 0xce, 0xa7, 0x59, 0x94, 0x2a, 0x44, 0xae, 0xe3, 0x86, 0x22, 0xe5, 0xbb, 0x90, 0x74,
+	0xd2, 0xfa, 0x4f, 0x3a, 0x1e, 0xb9, 0xda, 0x67, 0xa4, 0xc8, 0x29, 0x88, 0x62, 0x71, 0x17, 0xd7,
+	0xa0, 0x92, 0x22, 0xa1, 0x9d, 0x43, 0x62, 0x1b, 0x4c, 0x80, 0x2a, 0x26, 0x12, 0x46, 0x16, 0xf0,
+	0xa5, 0x9d, 0x5e, 0x14, 0x31, 0x9e, 0xd8, 0x71, 0x2f, 0x0c, 0x77, 0xd3, 0x66, 0x75, 0x1e, 0xe9,
+	0x0d, 0x6b, 0x5a, 0x79, 0xb7, 0xc1, 0x99, 0x85, 0x45, 0x2c, 0x70, 0x7c, 0xee, 0x73, 0xcf, 0x0e,
+	0x7c, 0x9e, 0x34, 0x27, 0x64, 0xd8, 0xa9, 0xf7, 0xb1, 0xcf, 0x13, 0x32, 0x8b, 0x71, 0xc8, 0x22,
+	0x5f, 0xb8, 0x36, 0xe3, 0x6e, 0x73, 0x72, 0x1e, 0xe9, 0x13, 0x56, 0x43, 0x7a, 0x1e, 0x70, 0x57,
+	0x7b, 0x5e, 0x6c, 0x21, 0xd7, 0x97, 0x3c, 0xc4, 0xf8, 0x6c, 0x17, 0x54, 0x1f, 0xb7, 0x0c, 0xb9,
+	0x38, 0x46, 0xb6, 0x38, 0x86, 0x5c, 0x34, 0xb5, 0x38, 0xc6, 0x96, 0xe3, 0x31, 0x85, 0xb5, 0x0a,
+	0x48, 0xed, 0x03, 0x52, 0x83, 0xca, 0xd3, 0x2b, 0x89, 0x36, 0x71, 0x1d, 0x7a, 0xcd, 0x06, 0x35,
+	0xa1, 0x4f, 0xad, 0x2f, 0x9d, 0xa3, 0xd1, 0x9f, 0xea, 0xe6, 0x43, 0x93, 0x70, 0xb2, 0x59, 0x22,
+	0x5a, 0x05, 0xa2, 0x8b, 0x23, 0x89, 0xca, 0x54, 0x25, 0xa6, 0x6b, 0xb8, 0x79, 0x56, 0xac, 0x93,
+	0xde, 0x67, 0x5c, 0x04, 0xb9, 0x1a, 0x33, 0xb8, 0xe6, 0x66, 0x36, 0x08, 0xd1, 0xb0, 0xa4, 0xa1,
+	0xa5, 0xf8, 0x5a, 0xa1, 0xb5, 0x4e, 0x7a, 0xcf, 0x0d, 0x7c, 0x5e, 0x80, 0x38, 0x99, 0x9d, 0x43,
+	0xc0, 0xf8, 0x4d, 0xd6, 0xea, 0x5f, 0xcb, 0xfa, 0x09, 0xe1, 0xd6, 0xa0, 0xda, 0xff, 0xaa, 0xba,
+	0xeb, 0x3f, 0x6b, 0xb8, 0x06, 0xd5, 0xc8, 0x6b, 0x84, 0xeb, 0xf2, 0xfc, 0xc8, 0x50, 0x5a, 0xa5,
+	0x7b, 0x6f, 0x2d, 0x8f, 0x13, 0x2a, 0xeb, 0x6a, 0x0b, 0xaf, 0xbe, 0xfc, 0x78, 0x57, 0x9d, 0x23,
+	0xb3, 0x74, 0xd8, 0x87, 0x88, 0xbc, 0x41, 0xb8, 0x06, 0xbd, 0x13, 0x7d, 0x0c, 0x79, 0x24, 0x8d,
+	0xf1, 0x85, 0xd4, 0x4c, 0x60, 0xb1, 0x42, 0x96, 0xce, 0x61, 0x21, 0x15, 0xa6, 0xfb, 0xa7, 0x5f,
+	0x97, 0x03, 0x90, 0x46, 0x0e, 0x94, 0x8c, 0x2e, 0x34, 0x9e, 0x34, 0xe5, 0xb3, 0x1b, 0x29, 0x8d,
+	0x1a, 0xfb, 0x7b, 0x84, 0xff, 0x2f, 0xde, 0x01, 0xa1, 0x23, 0x6b, 0x94, 0x2f, 0xe6, 0x22, 0x42,
+	0xad, 0x02, 0xa7, 0x45, 0xb2, 0x30, 0x8c, 0x93, 0xdd, 0x4d, 0x6d, 0xb8, 0x3a, 0xf2, 0x11, 0xe1,
+	0xe9, 0xd2, 0xd6, 0x93, 0xb5, 0xd1, 0x02, 0x94, 0x8f, 0xb3, 0x65, 0x5e, 0x00, 0xa1, 0x58, 0x6e,
+	0x00, 0xcb, 0x55, 0xb2, 0x32, 0x7c, 0x9c, 0x70, 0xe6, 0x74, 0x1f, 0x7e, 0x0e, 0x3a, 0xb7, 0x0f,
+	0x8f, 0xdb, 0xe8, 0xe8, 0xb8, 0x8d, 0xbe, 0x1f, 0xb7, 0xd1, 0xdb, 0x93, 0x76, 0xe5, 0xe8, 0xa4,
+	0x5d, 0xf9, 0x7a, 0xd2, 0xae, 0x3c, 0x6b, 0xa9, 0x2c, 0x2f, 0x4b, 0x79, 0x92, 0x34, 0x64, 0x71,
+	0xb7, 0x0e, 0x7f, 0x7c, 0x1b, 0xbf, 0x02, 0x00, 0x00, 0xff, 0xff, 0xfa, 0x21, 0xe5, 0x0a, 0xe2,
+	0x07, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -281,6 +547,9 @@ const _ = grpc.SupportPackageIsVersion4
 type QueryClient interface {
 	Params(ctx context.Context, in *QueryParamsRequest, opts ...grpc.CallOption) (*QueryParamsResponse, error)
 	Token(ctx context.Context, in *QueryTokenRequest, opts ...grpc.CallOption) (*QueryTokenResponse, error)
+	Tokens(ctx context.Context, in *QueryTokensRequest, opts ...grpc.CallOption) (*QueryTokensResponse, error)
+	TokenByDenom(ctx context.Context, in *QueryTokenByDenomRequest, opts ...grpc.CallOption) (*QueryTokenResponse, error)
+	TokensByAdmin(ctx context.Context, in *QueryTokensByAdminRequest, opts ...grpc.CallOption) (*QueryTokensByAdminResponse, error)
 }
 
 type queryClient struct {
@@ -309,10 +578,40 @@ func (c *queryClient) Token(ctx context.Context, in *QueryTokenRequest, opts ...
 	return out, nil
 }
 
+func (c *queryClient) Tokens(ctx context.Context, in *QueryTokensRequest, opts ...grpc.CallOption) (*QueryTokensResponse, error) {
+	out := new(QueryTokensResponse)
+	err := c.cc.Invoke(ctx, "/mucoin.servertoken.v1.Query/Tokens", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *queryClient) TokenByDenom(ctx context.Context, in *QueryTokenByDenomRequest, opts ...grpc.CallOption) (*QueryTokenResponse, error) {
+	out := new(QueryTokenResponse)
+	err := c.cc.Invoke(ctx, "/mucoin.servertoken.v1.Query/TokenByDenom", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *queryClient) TokensByAdmin(ctx context.Context, in *QueryTokensByAdminRequest, opts ...grpc.CallOption) (*QueryTokensByAdminResponse, error) {
+	out := new(QueryTokensByAdminResponse)
+	err := c.cc.Invoke(ctx, "/mucoin.servertoken.v1.Query/TokensByAdmin", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // QueryServer is the server API for Query service.
 type QueryServer interface {
 	Params(context.Context, *QueryParamsRequest) (*QueryParamsResponse, error)
 	Token(context.Context, *QueryTokenRequest) (*QueryTokenResponse, error)
+	Tokens(context.Context, *QueryTokensRequest) (*QueryTokensResponse, error)
+	TokenByDenom(context.Context, *QueryTokenByDenomRequest) (*QueryTokenResponse, error)
+	TokensByAdmin(context.Context, *QueryTokensByAdminRequest) (*QueryTokensByAdminResponse, error)
 }
 
 // UnimplementedQueryServer can be embedded to have forward compatible implementations.
@@ -324,6 +623,15 @@ func (*UnimplementedQueryServer) Params(ctx context.Context, req *QueryParamsReq
 }
 func (*UnimplementedQueryServer) Token(ctx context.Context, req *QueryTokenRequest) (*QueryTokenResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Token not implemented")
+}
+func (*UnimplementedQueryServer) Tokens(ctx context.Context, req *QueryTokensRequest) (*QueryTokensResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Tokens not implemented")
+}
+func (*UnimplementedQueryServer) TokenByDenom(ctx context.Context, req *QueryTokenByDenomRequest) (*QueryTokenResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TokenByDenom not implemented")
+}
+func (*UnimplementedQueryServer) TokensByAdmin(ctx context.Context, req *QueryTokensByAdminRequest) (*QueryTokensByAdminResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TokensByAdmin not implemented")
 }
 
 func RegisterQueryServer(s grpc1.Server, srv QueryServer) {
@@ -366,6 +674,60 @@ func _Query_Token_Handler(srv interface{}, ctx context.Context, dec func(interfa
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_Tokens_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTokensRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).Tokens(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mucoin.servertoken.v1.Query/Tokens",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).Tokens(ctx, req.(*QueryTokensRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_TokenByDenom_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTokenByDenomRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).TokenByDenom(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mucoin.servertoken.v1.Query/TokenByDenom",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).TokenByDenom(ctx, req.(*QueryTokenByDenomRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_TokensByAdmin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTokensByAdminRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).TokensByAdmin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mucoin.servertoken.v1.Query/TokensByAdmin",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).TokensByAdmin(ctx, req.(*QueryTokensByAdminRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Query_serviceDesc = _Query_serviceDesc
 var _Query_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "mucoin.servertoken.v1.Query",
@@ -378,6 +740,18 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Token",
 			Handler:    _Query_Token_Handler,
+		},
+		{
+			MethodName: "Tokens",
+			Handler:    _Query_Tokens_Handler,
+		},
+		{
+			MethodName: "TokenByDenom",
+			Handler:    _Query_TokenByDenom_Handler,
+		},
+		{
+			MethodName: "TokensByAdmin",
+			Handler:    _Query_TokensByAdmin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -520,6 +894,211 @@ func (m *QueryTokenResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryTokensRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTokensRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTokensRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTokensResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTokensResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTokensResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Tokens) > 0 {
+		for iNdEx := len(m.Tokens) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Tokens[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTokenByDenomRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTokenByDenomRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTokenByDenomRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Denom) > 0 {
+		i -= len(m.Denom)
+		copy(dAtA[i:], m.Denom)
+		i = encodeVarintQuery(dAtA, i, uint64(len(m.Denom)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTokensByAdminRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTokensByAdminRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTokensByAdminRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Admin) > 0 {
+		i -= len(m.Admin)
+		copy(dAtA[i:], m.Admin)
+		i = encodeVarintQuery(dAtA, i, uint64(len(m.Admin)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTokensByAdminResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTokensByAdminResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTokensByAdminResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		{
+			size, err := m.Pagination.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintQuery(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Tokens) > 0 {
+		for iNdEx := len(m.Tokens) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Tokens[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintQuery(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintQuery(dAtA []byte, offset int, v uint64) int {
 	offset -= sovQuery(v)
 	base := offset
@@ -581,6 +1160,87 @@ func (m *QueryTokenResponse) Size() (n int) {
 	}
 	if m.PeriodEnd != 0 {
 		n += 1 + sovQuery(uint64(m.PeriodEnd))
+	}
+	return n
+}
+
+func (m *QueryTokensRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTokensResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Tokens) > 0 {
+		for _, e := range m.Tokens {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTokenByDenomRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Denom)
+	if l > 0 {
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTokensByAdminRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Admin)
+	if l > 0 {
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTokensByAdminResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Tokens) > 0 {
+		for _, e := range m.Tokens {
+			l = e.Size()
+			n += 1 + l + sovQuery(uint64(l))
+		}
+	}
+	if m.Pagination != nil {
+		l = m.Pagination.Size()
+		n += 1 + l + sovQuery(uint64(l))
 	}
 	return n
 }
@@ -938,6 +1598,532 @@ func (m *QueryTokenResponse) Unmarshal(dAtA []byte) error {
 					break
 				}
 			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTokensRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTokensRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTokensRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageRequest{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTokensResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTokensResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTokensResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Tokens", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Tokens = append(m.Tokens, QueryTokenResponse{})
+			if err := m.Tokens[len(m.Tokens)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageResponse{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTokenByDenomRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTokenByDenomRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTokenByDenomRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Denom", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Denom = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTokensByAdminRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTokensByAdminRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTokensByAdminRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Admin", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Admin = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageRequest{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipQuery(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTokensByAdminResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowQuery
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTokensByAdminResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTokensByAdminResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Tokens", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Tokens = append(m.Tokens, QueryTokenResponse{})
+			if err := m.Tokens[len(m.Tokens)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pagination", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowQuery
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthQuery
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthQuery
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Pagination == nil {
+				m.Pagination = &query.PageResponse{}
+			}
+			if err := m.Pagination.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
 			skippy, err := skipQuery(dAtA[iNdEx:])

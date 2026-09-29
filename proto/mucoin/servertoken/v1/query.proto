@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package mucoin.servertoken.v1;
 
+import "cosmos/base/query/v1beta1/pagination.proto";
 import "google/api/annotations.proto";
 import "gogoproto/gogo.proto";
 import "mucoin/servertoken/v1/params.proto";
@@ -17,6 +18,23 @@ service Query {
   rpc Token(QueryTokenRequest) returns (QueryTokenResponse) {
     option (google.api.http).get =
         "/mucoin/servertoken/v1/tokens/{server_id}";
+  }
+
+  rpc Tokens(QueryTokensRequest) returns (QueryTokensResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/tokens";
+  }
+
+  rpc TokenByDenom(QueryTokenByDenomRequest)
+      returns (QueryTokenResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/token_by_denom";
+  }
+
+  rpc TokensByAdmin(QueryTokensByAdminRequest)
+      returns (QueryTokensByAdminResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/tokens/admin/{admin}";
   }
 }
 
@@ -43,4 +61,28 @@ message QueryTokenResponse {
   // Unix timestamp at which the current controlled emission period ends.
   // Zero for supply models where it does not apply.
   int64 period_end = 4;
+}
+
+
+message QueryTokensRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryTokensResponse {
+  repeated QueryTokenResponse tokens = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryTokenByDenomRequest {
+  string denom = 1;
+}
+
+message QueryTokensByAdminRequest {
+  string admin = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryTokensByAdminResponse {
+  repeated QueryTokenResponse tokens = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }

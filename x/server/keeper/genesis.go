@@ -34,6 +34,13 @@ func (k Keeper) InitGenesis(
 		); err != nil {
 			return err
 		}
+
+		if err := k.ServerByStatus.Set(
+			ctx,
+			collections.Join(server.Status.String(), server.Id),
+		); err != nil {
+			return err
+		}
 	}
 
 	if err := k.ServerSeq.Set(ctx, genState.ServerCount); err != nil {

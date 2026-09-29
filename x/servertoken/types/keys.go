@@ -19,5 +19,7 @@ const (
 var ParamsKey = collections.NewPrefix("p_servertoken")
 
 var (
-	ServerTokenKey = collections.NewPrefix("servertoken/value/")
+	ServerTokenKey  = collections.NewPrefix("servertoken/value/")
+	TokenByDenomKey = collections.NewPrefix("servertoken/by_denom/")
+	TokenByAdminKey = collections.NewPrefix("servertoken/by_admin/")
 )

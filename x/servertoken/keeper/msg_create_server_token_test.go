@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"cosmossdk.io/collections"
 	sdkmath "cosmossdk.io/math"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -256,6 +257,40 @@ func TestCreateServerTokenSuccess(t *testing.T) {
 			owner,
 			token.Admin,
 		)
+	}
+
+	indexedServerID, err := f.keeper.TokenByDenom.Get(
+		ctx,
+		token.Denom,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load denom index: %v",
+			err,
+		)
+	}
+
+	if indexedServerID != token.ServerId {
+		t.Fatalf(
+			"expected denom index server id %d, got %d",
+			token.ServerId,
+			indexedServerID,
+		)
+	}
+
+	adminIndexed, err := f.keeper.TokenByAdmin.Has(
+		ctx,
+		collections.Join(token.Admin, token.ServerId),
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load admin index: %v",
+			err,
+		)
+	}
+
+	if !adminIndexed {
+		t.Fatal("expected token admin index to exist")
 	}
 
 	if token.MaxSupply != "1000000000000" {

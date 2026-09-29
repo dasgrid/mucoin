@@ -169,6 +169,13 @@ func (k msgServer) RegisterServer(
 		return nil, errorsmod.Wrap(err, "failed to store server owner index")
 	}
 
+	if err := k.ServerByStatus.Set(
+		ctx,
+		collections.Join(server.Status.String(), id),
+	); err != nil {
+		return nil, errorsmod.Wrap(err, "failed to store server status index")
+	}
+
 	sdkCtx.EventManager().EmitEvent(
 		sdk.NewEvent(
 			"server_registered",

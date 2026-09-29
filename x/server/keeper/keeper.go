@@ -18,12 +18,13 @@ type Keeper struct {
 	bankKeeper   types.BankKeeper
 	authority    []byte
 
-	Schema        collections.Schema
-	Params        collections.Item[types.Params]
-	ServerSeq     collections.Sequence
-	Server        collections.Map[uint64, types.Server]
-	ServerByName  collections.Map[string, uint64]
-	ServerByOwner collections.KeySet[collections.Pair[string, uint64]]
+	Schema         collections.Schema
+	Params         collections.Item[types.Params]
+	ServerSeq      collections.Sequence
+	Server         collections.Map[uint64, types.Server]
+	ServerByName   collections.Map[string, uint64]
+	ServerByOwner  collections.KeySet[collections.Pair[string, uint64]]
+	ServerByStatus collections.KeySet[collections.Pair[string, uint64]]
 }
 
 func NewKeeper(
@@ -79,6 +80,16 @@ func NewKeeper(
 			sb,
 			types.ServerByOwnerKey,
 			"serverByOwner",
+			collections.PairKeyCodec(
+				collections.StringKey,
+				collections.Uint64Key,
+			),
+		),
+
+		ServerByStatus: collections.NewKeySet(
+			sb,
+			types.ServerByStatusKey,
+			"serverByStatus",
 			collections.PairKeyCodec(
 				collections.StringKey,
 				collections.Uint64Key,

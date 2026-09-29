@@ -102,6 +102,18 @@ func (k msgServer) setServerStatus(
 ) error {
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
 
+	oldStatus := server.Status
+
+	if err := k.ServerByStatus.Remove(
+		ctx,
+		collections.Join(oldStatus.String(), server.Id),
+	); err != nil {
+		return errorsmod.Wrap(
+			err,
+			"failed to remove previous server status index",
+		)
+	}
+
 	server.Status = status
 	server.UpdatedHeight = uint64(sdkCtx.BlockHeight())
 
@@ -109,6 +121,16 @@ func (k msgServer) setServerStatus(
 		return errorsmod.Wrap(
 			err,
 			"failed to update server status",
+		)
+	}
+
+	if err := k.ServerByStatus.Set(
+		ctx,
+		collections.Join(status.String(), server.Id),
+	); err != nil {
+		return errorsmod.Wrap(
+			err,
+			"failed to store server status index",
 		)
 	}
 

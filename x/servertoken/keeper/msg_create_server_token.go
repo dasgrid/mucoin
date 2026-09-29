@@ -3,6 +3,7 @@ package keeper
 import (
 	"context"
 
+	"cosmossdk.io/collections"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
@@ -77,6 +78,21 @@ func (k msgServer) CreateServerToken(
 		ctx,
 		req.ServerId,
 		token,
+	); err != nil {
+		return nil, err
+	}
+
+	if err := k.TokenByDenom.Set(
+		ctx,
+		token.Denom,
+		token.ServerId,
+	); err != nil {
+		return nil, err
+	}
+
+	if err := k.TokenByAdmin.Set(
+		ctx,
+		collections.Join(token.Admin, token.ServerId),
 	); err != nil {
 		return nil, err
 	}

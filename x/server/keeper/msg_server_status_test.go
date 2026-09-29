@@ -2,8 +2,10 @@ package keeper_test
 
 import (
 	"bytes"
+	"context"
 	"testing"
 
+	"cosmossdk.io/collections"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
@@ -63,6 +65,24 @@ func registerPendingServer(
 	return res.Id
 }
 
+func requireServerStatusIndex(
+	t *testing.T,
+	f *fixture,
+	ctx context.Context,
+	status types.ServerStatus,
+	id uint64,
+	expected bool,
+) {
+	t.Helper()
+
+	exists, err := f.keeper.ServerByStatus.Has(
+		ctx,
+		collections.Join(status.String(), id),
+	)
+	require.NoError(t, err)
+	require.Equal(t, expected, exists)
+}
+
 func TestApproveServerSuccess(t *testing.T) {
 	bankKeeper := &mockBankKeeper{}
 	f := initFixtureWithBankKeeper(t, bankKeeper)
@@ -94,6 +114,23 @@ func TestApproveServerSuccess(t *testing.T) {
 		server.Status,
 	)
 	require.Equal(t, uint64(300), server.UpdatedHeight)
+
+	requireServerStatusIndex(
+		t,
+		f,
+		ctx,
+		types.ServerStatus_SERVER_STATUS_PENDING,
+		id,
+		false,
+	)
+	requireServerStatusIndex(
+		t,
+		f,
+		ctx,
+		types.ServerStatus_SERVER_STATUS_ACTIVE,
+		id,
+		true,
+	)
 }
 
 func TestRejectServerSuccess(t *testing.T) {
@@ -125,6 +162,23 @@ func TestRejectServerSuccess(t *testing.T) {
 		t,
 		types.ServerStatus_SERVER_STATUS_REJECTED,
 		server.Status,
+	)
+
+	requireServerStatusIndex(
+		t,
+		f,
+		ctx,
+		types.ServerStatus_SERVER_STATUS_PENDING,
+		id,
+		false,
+	)
+	requireServerStatusIndex(
+		t,
+		f,
+		ctx,
+		types.ServerStatus_SERVER_STATUS_REJECTED,
+		id,
+		true,
 	)
 }
 
@@ -174,6 +228,23 @@ func TestSuspendResumeServerSuccess(t *testing.T) {
 		server.Status,
 	)
 
+	requireServerStatusIndex(
+		t,
+		f,
+		ctxSuspend,
+		types.ServerStatus_SERVER_STATUS_ACTIVE,
+		id,
+		false,
+	)
+	requireServerStatusIndex(
+		t,
+		f,
+		ctxSuspend,
+		types.ServerStatus_SERVER_STATUS_SUSPENDED,
+		id,
+		true,
+	)
+
 	ctxResume := sdk.WrapSDKContext(
 		sdk.UnwrapSDKContext(f.ctx).WithBlockHeight(312),
 	)
@@ -197,6 +268,23 @@ func TestSuspendResumeServerSuccess(t *testing.T) {
 	)
 
 	require.Equal(t, uint64(312), server.UpdatedHeight)
+
+	requireServerStatusIndex(
+		t,
+		f,
+		ctxResume,
+		types.ServerStatus_SERVER_STATUS_SUSPENDED,
+		id,
+		false,
+	)
+	requireServerStatusIndex(
+		t,
+		f,
+		ctxResume,
+		types.ServerStatus_SERVER_STATUS_ACTIVE,
+		id,
+		true,
+	)
 }
 
 func TestServerStatusUnauthorized(t *testing.T) {

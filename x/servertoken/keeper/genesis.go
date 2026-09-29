@@ -3,6 +3,8 @@ package keeper
 import (
 	"context"
 
+	"cosmossdk.io/collections"
+
 	"mucoin/x/servertoken/types"
 )
 
@@ -24,6 +26,21 @@ func (k Keeper) InitGenesis(
 			ctx,
 			token.ServerId,
 			token,
+		); err != nil {
+			return err
+		}
+
+		if err := k.TokenByDenom.Set(
+			ctx,
+			token.Denom,
+			token.ServerId,
+		); err != nil {
+			return err
+		}
+
+		if err := k.TokenByAdmin.Set(
+			ctx,
+			collections.Join(token.Admin, token.ServerId),
 		); err != nil {
 			return err
 		}

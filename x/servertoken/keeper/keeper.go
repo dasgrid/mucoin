@@ -21,9 +21,11 @@ type Keeper struct {
 
 	authority []byte
 
-	Schema      collections.Schema
-	Params      collections.Item[types.Params]
-	ServerToken collections.Map[uint64, types.ServerToken]
+	Schema       collections.Schema
+	Params       collections.Item[types.Params]
+	ServerToken  collections.Map[uint64, types.ServerToken]
+	TokenByDenom collections.Map[string, uint64]
+	TokenByAdmin collections.KeySet[collections.Pair[string, uint64]]
 }
 
 func NewKeeper(
@@ -65,6 +67,24 @@ func NewKeeper(
 			"serverToken",
 			collections.Uint64Key,
 			codec.CollValue[types.ServerToken](cdc),
+		),
+
+		TokenByDenom: collections.NewMap(
+			sb,
+			types.TokenByDenomKey,
+			"tokenByDenom",
+			collections.StringKey,
+			collections.Uint64Value,
+		),
+
+		TokenByAdmin: collections.NewKeySet(
+			sb,
+			types.TokenByAdminKey,
+			"tokenByAdmin",
+			collections.PairKeyCodec(
+				collections.StringKey,
+				collections.Uint64Key,
+			),
 		),
 	}
 

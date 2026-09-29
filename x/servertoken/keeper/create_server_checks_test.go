@@ -421,3 +421,143 @@ func TestValidateServerForTokenCreationServerKeeperError(
 		)
 	}
 }
+
+func TestInitGenesisBuildsServerTokenIndexes(t *testing.T) {
+	encCfg := moduletestutil.MakeTestEncodingConfig()
+
+	addressCodec := addresscodec.NewBech32Codec(
+		sdk.GetConfig().GetBech32AccountAddrPrefix(),
+	)
+
+	storeKey := storetypes.NewKVStoreKey(types.StoreKey)
+
+	storeService := runtime.NewKVStoreService(storeKey)
+
+	ctx := testutil.DefaultContextWithDB(
+		t,
+		storeKey,
+		storetypes.NewTransientStoreKey("transient_genesis_index_test"),
+	).Ctx
+
+	serverKeeper := &mockServerKeeper{
+		servers: make(map[uint64]servertypes.Server),
+	}
+
+	authority := authtypes.NewModuleAddress(
+		types.GovModuleName,
+	)
+
+	k := NewKeeper(
+		storeService,
+		encCfg.Codec,
+		addressCodec,
+		nil,
+		serverKeeper,
+		authority,
+	)
+
+	adminBytes := bytes.Repeat(
+		[]byte{160},
+		20,
+	)
+
+	admin, err := addressCodec.BytesToString(
+		adminBytes,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to encode test admin: %v",
+			err,
+		)
+	}
+
+	token := types.ServerToken{
+		ServerId:      9,
+		Denom:         "server/9/genesisgold",
+		Name:          "Genesis Gold",
+		Symbol:        "GOLD",
+		Subdenom:      "genesisgold",
+		Decimals:      6,
+		Admin:         admin,
+		MaxSupply:     "1000000",
+		MintEnabled:   false,
+		BurnEnabled:   true,
+		SupplyModel:   types.SupplyModel_SUPPLY_MODEL_FIXED,
+		InitialSupply: "1000000",
+	}
+
+	genesis := types.GenesisState{
+		Params: types.DefaultParams(),
+		TokenList: []types.ServerToken{
+			token,
+		},
+	}
+
+	if err := k.InitGenesis(
+		ctx,
+		genesis,
+	); err != nil {
+		t.Fatalf(
+			"failed to initialize genesis: %v",
+			err,
+		)
+	}
+
+	storedToken, err := k.ServerToken.Get(
+		ctx,
+		token.ServerId,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load stored token: %v",
+			err,
+		)
+	}
+
+	if storedToken.Denom != token.Denom {
+		t.Fatalf(
+			"expected token denom %q, got %q",
+			token.Denom,
+			storedToken.Denom,
+		)
+	}
+
+	indexedServerID, err := k.TokenByDenom.Get(
+		ctx,
+		token.Denom,
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load denom index: %v",
+			err,
+		)
+	}
+
+	if indexedServerID != token.ServerId {
+		t.Fatalf(
+			"expected denom index server id %d, got %d",
+			token.ServerId,
+			indexedServerID,
+		)
+	}
+
+	adminIndexed, err := k.TokenByAdmin.Has(
+		ctx,
+		collections.Join(
+			token.Admin,
+			token.ServerId,
+		),
+	)
+	if err != nil {
+		t.Fatalf(
+			"failed to load admin index: %v",
+			err,
+		)
+	}
+
+	if !adminIndexed {
+		t.Fatal(
+			"expected token admin index to exist after InitGenesis",
+		)
+	}
+}
