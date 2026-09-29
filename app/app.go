@@ -59,7 +59,7 @@ const (
 	ChainCoinType = 118
 
 	// UpgradeName is the on-chain software upgrade plan name.
-	UpgradeName = "v0.55.0"
+	UpgradeName = "server-token-v1"
 )
 
 // DefaultNodeHome default home directories for the application daemon
@@ -202,7 +202,7 @@ func New(
 		panic(err)
 	}
 
-	// Register the v0.55.0 software upgrade handler.
+	// Register the server token software upgrade handler.
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
 		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
@@ -214,7 +214,7 @@ func New(
 		},
 	)
 
-	// Remove the legacy params store at the scheduled upgrade height.
+	// Add the server token store at the scheduled upgrade height.
 	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
 	if err != nil {
 		panic(err)
@@ -224,9 +224,6 @@ func New(
 		storeUpgrades := &storetypes.StoreUpgrades{
 			Added: []string{
 				servertokenmoduletypes.StoreKey,
-			},
-			Deleted: []string{
-				"params",
 			},
 		}
 

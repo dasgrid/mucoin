@@ -131,7 +131,7 @@ func main() {
 	}
 
 	if !mApp.UpgradeKeeper.HasHandler(plan.Name) {
-		panic("v0.55.0 handler is not registered")
+		panic("upgrade handler is not registered")
 	}
 
 	fmt.Println("applying upgrade:", plan.Name)
