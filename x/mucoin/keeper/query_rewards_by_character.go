@@ -25,7 +25,7 @@ func (q queryServer) RewardsByCharacter(
 		return nil, status.Error(codes.InvalidArgument, "character is required")
 	}
 
-	if len(character) > maxCharacterLength {
+	if len(character) > types.MaxRewardCharacterLength {
 		return nil, status.Error(codes.InvalidArgument, "invalid character")
 	}
 

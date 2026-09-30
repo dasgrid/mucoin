@@ -34,14 +34,14 @@ func TestInitGenesisRebuildsRewardIndexes(t *testing.T) {
 
 	reward := types.Reward{
 		Id:            1,
-		Wallet:        "muc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdcs5s8",
+		Wallet:        "muc1q883l2j0esjtcq6pz8ue4hvm9wnz5cfqyw4f80",
 		Character:     "TestChar",
 		Amount:        1000000,
 		Reason:        "test",
 		Reference:     "genesis-index-test-1",
 		CreatedHeight: 100,
 		CreatedAt:     1,
-		Issuer:        "muc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqdcs5s8",
+		Issuer:        "muc1q883l2j0esjtcq6pz8ue4hvm9wnz5cfqyw4f80",
 	}
 
 	genesis := types.GenesisState{

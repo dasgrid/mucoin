@@ -14,12 +14,6 @@ import (
 	"mucoin/x/mucoin/types"
 )
 
-const (
-	maxCharacterLength = 10
-	maxReasonLength    = 64
-	maxReferenceLength = 128
-)
-
 func (k msgServer) IssueReward(
 	ctx context.Context,
 	msg *types.MsgIssueReward,
@@ -66,20 +60,13 @@ func (k msgServer) IssueReward(
 		return nil, errorsmod.Wrap(types.ErrInvalidWallet, err.Error())
 	}
 
-	if msg.Amount == 0 {
-		return nil, types.ErrInvalidAmount
-	}
-
-	if character == "" || len(character) > maxCharacterLength {
-		return nil, types.ErrInvalidCharacter
-	}
-
-	if reason == "" || len(reason) > maxReasonLength {
-		return nil, types.ErrInvalidReason
-	}
-
-	if reference == "" || len(reference) > maxReferenceLength {
-		return nil, types.ErrInvalidReference
+	if err := types.ValidateRewardMetadata(
+		character,
+		msg.Amount,
+		reason,
+		reference,
+	); err != nil {
+		return nil, err
 	}
 
 	exists, err := k.RewardReference.Has(ctx, reference)
