@@ -6,6 +6,7 @@ import (
 	"cosmossdk.io/core/appmodule"
 	"cosmossdk.io/depinject"
 	"cosmossdk.io/log/v2"
+	"fmt"
 	circuitkeeper "github.com/cosmos/cosmos-sdk/contrib/x/circuit/keeper"
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
@@ -133,6 +134,51 @@ func AppConfig() depinject.Config {
 	)
 }
 
+// runServerTokenSwapUpgrade performs state normalization required by
+// server-token-swap-v1 and then runs module migrations.
+func (app *App) runServerTokenSwapUpgrade(
+	ctx context.Context,
+	fromVM module.VersionMap,
+) (module.VersionMap, error) {
+	nextServerID, err := app.ServerKeeper.ServerSeq.Peek(ctx)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"failed to read server sequence before upgrade: %w",
+			err,
+		)
+	}
+
+	if nextServerID == 0 {
+		servers, err := app.ServerKeeper.Server.Iterate(ctx, nil)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"failed to inspect servers before upgrade: %w",
+				err,
+			)
+		}
+		defer servers.Close()
+
+		if servers.Valid() {
+			return nil, fmt.Errorf(
+				"invalid server state: server sequence is 0 while servers already exist",
+			)
+		}
+
+		if err := app.ServerKeeper.ServerSeq.Set(ctx, 1); err != nil {
+			return nil, fmt.Errorf(
+				"failed to normalize server sequence: %w",
+				err,
+			)
+		}
+	}
+
+	return app.ModuleManager.RunMigrations(
+		ctx,
+		app.Configurator(),
+		fromVM,
+	)
+}
+
 // New returns a reference to an initialized App.
 func New(
 	logger log.Logger,
@@ -210,11 +256,7 @@ func New(
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
 		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
-			return app.ModuleManager.RunMigrations(
-				ctx,
-				app.Configurator(),
-				fromVM,
-			)
+			return app.runServerTokenSwapUpgrade(ctx, fromVM)
 		},
 	)
 
