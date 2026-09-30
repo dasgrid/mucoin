@@ -94,6 +94,11 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Use:       "protocol-fees",
 					Short:     "Lists accrued swap protocol fees",
 				},
+				{
+					RpcMethod: "ValidateState",
+					Use:       "validate-state",
+					Short:     "Validates the swap module state invariants",
+				},
 			},
 		},
 

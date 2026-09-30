@@ -75,6 +75,13 @@ service Query {
     option (google.api.http).get =
         "/mucoin/swap/v1/protocol_fees";
   }
+
+  // Validates the internal accounting and index invariants of x/swap.
+  rpc ValidateState(QueryValidateStateRequest)
+      returns (QueryValidateStateResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/validate_state";
+  }
 }
 
 message QueryParamsRequest {}
@@ -186,4 +193,11 @@ message QueryProtocolFeesResponse {
   repeated ProtocolFee fees = 1 [(gogoproto.nullable) = false];
 
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryValidateStateRequest {}
+
+message QueryValidateStateResponse {
+  bool valid = 1;
+  string message = 2;
 }

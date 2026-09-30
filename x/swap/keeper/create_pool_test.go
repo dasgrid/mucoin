@@ -4372,6 +4372,69 @@ func TestQueryProtocolFeesEmpty(
 	)
 }
 
+func TestQueryValidateStateValid(
+	t *testing.T,
+) {
+	f := setupCreatePoolFixture(t)
+
+	qs := NewQueryServerImpl(
+		f.keeper,
+	)
+
+	res, err := qs.ValidateState(
+		f.ctx,
+		&types.QueryValidateStateRequest{},
+	)
+	require.NoError(t, err)
+
+	require.True(
+		t,
+		res.Valid,
+	)
+
+	require.Equal(
+		t,
+		"swap state invariants passed",
+		res.Message,
+	)
+}
+
+func TestQueryValidateStateInvalid(
+	t *testing.T,
+) {
+	f := setupCreatePoolFixture(t)
+
+	require.NoError(
+		t,
+		f.keeper.ProtocolFees.Set(
+			f.ctx,
+			types.BaseDenom,
+			"1",
+		),
+	)
+
+	qs := NewQueryServerImpl(
+		f.keeper,
+	)
+
+	res, err := qs.ValidateState(
+		f.ctx,
+		&types.QueryValidateStateRequest{},
+	)
+	require.NoError(t, err)
+
+	require.False(
+		t,
+		res.Valid,
+	)
+
+	require.Contains(
+		t,
+		res.Message,
+		"swap module undercollateralized",
+	)
+}
+
 func TestWithdrawProtocolFeesPartial(
 	t *testing.T,
 ) {
