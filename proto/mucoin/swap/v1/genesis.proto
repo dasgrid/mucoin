@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package mucoin.swap.v1;
+
+import "gogoproto/gogo.proto";
+import "mucoin/swap/v1/params.proto";
+import "mucoin/swap/v1/pool.proto";
+
+option go_package = "mucoin/x/swap/types";
+
+message ProtocolFee {
+  string denom = 1;
+  string amount = 2;
+}
+
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false];
+
+  uint64 pool_seq = 2;
+
+  repeated Pool pool_list = 3 [(gogoproto.nullable) = false];
+
+  repeated LiquidityPosition liquidity_position_list = 4
+      [(gogoproto.nullable) = false];
+
+  repeated ProtocolFee protocol_fee_list = 5
+      [(gogoproto.nullable) = false];
+}

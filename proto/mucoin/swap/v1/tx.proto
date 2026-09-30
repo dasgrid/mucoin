@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package mucoin.swap.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "mucoin/swap/v1/params.proto";
+
+option go_package = "mucoin/x/swap/types";
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc UpdateParams(MsgUpdateParams)
+      returns (MsgUpdateParamsResponse);
+
+  rpc CreatePool(MsgCreatePool)
+      returns (MsgCreatePoolResponse);
+
+  rpc AddLiquidity(MsgAddLiquidity)
+      returns (MsgAddLiquidityResponse);
+
+  rpc RemoveLiquidity(MsgRemoveLiquidity)
+      returns (MsgRemoveLiquidityResponse);
+
+  rpc SwapExactIn(MsgSwapExactIn)
+      returns (MsgSwapExactInResponse);
+
+  rpc WithdrawProtocolFees(MsgWithdrawProtocolFees)
+      returns (MsgWithdrawProtocolFeesResponse);
+}
+
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "mucoin/x/swap/MsgUpdateParams";
+
+  string authority = 1
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  Params params = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgUpdateParamsResponse {}
+
+message MsgCreatePool {
+  option (cosmos.msg.v1.signer) = "creator";
+
+  string creator = 1
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  uint64 server_id = 2;
+
+  // Initial native MUC liquidity expressed in umuc.
+  string muc_amount = 3;
+
+  // Initial server-token liquidity expressed in base units.
+  string token_amount = 4;
+}
+
+message MsgCreatePoolResponse {
+  uint64 pool_id = 1;
+
+  // LP shares assigned to the pool creator.
+  // One additional share remains permanently locked.
+  string shares = 2;
+}
+
+
+message MsgAddLiquidity {
+  option (cosmos.msg.v1.signer) = "creator";
+
+  string creator = 1
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  uint64 pool_id = 2;
+
+  // Maximum MUC the provider is willing to deposit, expressed in umuc.
+  string max_muc_amount = 3;
+
+  // Maximum server-token amount the provider is willing to deposit.
+  string max_token_amount = 4;
+
+  // Minimum LP shares the provider accepts.
+  // Protects against pool changes before execution.
+  string min_shares = 5;
+}
+
+message MsgAddLiquidityResponse {
+  // LP shares minted internally for the provider.
+  string shares = 1;
+
+  // Actual amounts transferred to the pool.
+  string muc_amount = 2;
+  string token_amount = 3;
+}
+
+
+message MsgRemoveLiquidity {
+  option (cosmos.msg.v1.signer) = "creator";
+
+  string creator = 1
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  uint64 pool_id = 2;
+
+  // Number of internal LP shares to remove.
+  string shares = 3;
+
+  // Minimum amounts accepted by the provider.
+  string min_muc_amount = 4;
+  string min_token_amount = 5;
+}
+
+message MsgRemoveLiquidityResponse {
+  string muc_amount = 1;
+  string token_amount = 2;
+}
+
+
+message MsgSwapExactIn {
+  option (cosmos.msg.v1.signer) = "creator";
+
+  string creator = 1
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  uint64 pool_id = 2;
+
+  // Must be either umuc or this pool's ServerToken denom.
+  string input_denom = 3;
+
+  // Exact amount sent by the trader.
+  string amount_in = 4;
+
+  // Minimum output accepted by the trader.
+  string min_amount_out = 5;
+}
+
+message MsgSwapExactInResponse {
+  string output_denom = 1;
+  string amount_out = 2;
+
+  string total_fee = 3;
+  string protocol_fee = 4;
+  string lp_fee = 5;
+}
+
+
+message MsgWithdrawProtocolFees {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "mucoin/x/swap/MsgWithdrawProtocolFees";
+
+  string authority = 1
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  // Protocol-fee denomination to withdraw.
+  string denom = 2;
+
+  // Amount expressed in base units.
+  string amount = 3;
+
+  // Account that receives the withdrawn protocol fees.
+  string recipient = 4
+      [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message MsgWithdrawProtocolFeesResponse {
+  string denom = 1;
+  string amount = 2;
+  string recipient = 3;
+
+  // Remaining protocol fees for this denom.
+  string remaining_amount = 4;
+}

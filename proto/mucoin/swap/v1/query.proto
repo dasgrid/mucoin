@@ -1,0 +1,189 @@
+syntax = "proto3";
+
+package mucoin.swap.v1;
+
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "google/api/annotations.proto";
+import "gogoproto/gogo.proto";
+import "mucoin/swap/v1/genesis.proto";
+import "mucoin/swap/v1/params.proto";
+import "mucoin/swap/v1/pool.proto";
+
+option go_package = "mucoin/x/swap/types";
+
+service Query {
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/mucoin/swap/v1/params";
+  }
+
+  rpc Pool(QueryPoolRequest) returns (QueryPoolResponse) {
+    option (google.api.http).get = "/mucoin/swap/v1/pools/{id}";
+  }
+
+  rpc Pools(QueryPoolsRequest) returns (QueryPoolsResponse) {
+    option (google.api.http).get = "/mucoin/swap/v1/pools";
+  }
+
+  rpc PoolByServer(QueryPoolByServerRequest) returns (QueryPoolResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/pools/server/{server_id}";
+  }
+
+  rpc PoolByDenom(QueryPoolByDenomRequest) returns (QueryPoolResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/pool_by_denom";
+  }
+
+  rpc QuoteExactIn(QueryQuoteExactInRequest)
+      returns (QueryQuoteExactInResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/quote_exact_in";
+  }
+
+  // Returns one provider position for one pool.
+  rpc LiquidityPosition(QueryLiquidityPositionRequest)
+      returns (QueryLiquidityPositionResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/liquidity/{pool_id}/{provider}";
+  }
+
+  // Returns all active liquidity positions owned by a provider.
+  rpc LiquidityPositionsByProvider(
+      QueryLiquidityPositionsByProviderRequest)
+      returns (QueryLiquidityPositionsByProviderResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/liquidity/provider/{provider}";
+  }
+
+  // Returns the exact reserve ratio for one side of a pool.
+  rpc SpotPrice(QuerySpotPriceRequest)
+      returns (QuerySpotPriceResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/spot_price";
+  }
+
+  // Returns protocol fees accrued for one denom.
+  rpc ProtocolFee(QueryProtocolFeeRequest)
+      returns (QueryProtocolFeeResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/protocol_fee";
+  }
+
+  // Lists all protocol fee balances.
+  rpc ProtocolFees(QueryProtocolFeesRequest)
+      returns (QueryProtocolFeesResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/protocol_fees";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryPoolRequest {
+  uint64 id = 1;
+}
+
+message QueryPoolResponse {
+  Pool pool = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryPoolsRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryPoolsResponse {
+  repeated Pool pools = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryPoolByServerRequest {
+  uint64 server_id = 1;
+}
+
+message QueryPoolByDenomRequest {
+  string denom = 1;
+}
+
+message QueryQuoteExactInRequest {
+  uint64 pool_id = 1;
+  string input_denom = 2;
+  string amount_in = 3;
+}
+
+message QueryQuoteExactInResponse {
+  string output_denom = 1;
+  string amount_out = 2;
+
+  string total_fee = 3;
+  string protocol_fee = 4;
+  string lp_fee = 5;
+
+  string effective_input = 6;
+}
+
+message QueryLiquidityPositionRequest {
+  uint64 pool_id = 1;
+  string provider = 2;
+}
+
+message QueryLiquidityPositionResponse {
+  LiquidityPosition position = 1
+      [(gogoproto.nullable) = false];
+}
+
+message QueryLiquidityPositionsByProviderRequest {
+  string provider = 1;
+
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryLiquidityPositionsByProviderResponse {
+  repeated LiquidityPosition positions = 1
+      [(gogoproto.nullable) = false];
+
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QuerySpotPriceRequest {
+  uint64 pool_id = 1;
+
+  // Must be either umuc or the pool's ServerToken denom.
+  string base_denom = 2;
+}
+
+message QuerySpotPriceResponse {
+  uint64 pool_id = 1;
+
+  string base_denom = 2;
+  string quote_denom = 3;
+
+  // Exact reserve ratio. No floating point is used.
+  //
+  // base_amount units of base_denom correspond to
+  // quote_amount units of quote_denom.
+  string base_amount = 4;
+  string quote_amount = 5;
+}
+
+message QueryProtocolFeeRequest {
+  // Passed as a query parameter because ServerToken denoms contain '/'.
+  string denom = 1;
+}
+
+message QueryProtocolFeeResponse {
+  ProtocolFee fee = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryProtocolFeesRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryProtocolFeesResponse {
+  repeated ProtocolFee fees = 1 [(gogoproto.nullable) = false];
+
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}

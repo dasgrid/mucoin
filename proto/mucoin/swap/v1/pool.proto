@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package mucoin.swap.v1;
+
+option go_package = "mucoin/x/swap/types";
+
+message Pool {
+  uint64 id = 1;
+
+  uint64 server_id = 2;
+
+  // Canonical server token denomination.
+  string token_denom = 3;
+
+  // Pool reserves expressed in base units.
+  string reserve_muc = 4;
+  string reserve_token = 5;
+
+  // Total non-transferable LP shares.
+  string total_shares = 6;
+
+  int64 created_height = 7;
+}
+
+message LiquidityPosition {
+  uint64 pool_id = 1;
+
+  string provider = 2;
+
+  // Non-transferable internal LP shares.
+  string shares = 3;
+}

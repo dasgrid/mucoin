@@ -48,6 +48,8 @@ import (
 	servermodulekeeper "mucoin/x/server/keeper"
 	servertokenmodulekeeper "mucoin/x/servertoken/keeper"
 	servertokenmoduletypes "mucoin/x/servertoken/types"
+	swapmodulekeeper "mucoin/x/swap/keeper"
+	swapmoduletypes "mucoin/x/swap/types"
 )
 
 const (
@@ -59,7 +61,7 @@ const (
 	ChainCoinType = 118
 
 	// UpgradeName is the on-chain software upgrade plan name.
-	UpgradeName = "server-token-v1"
+	UpgradeName = "server-token-swap-v1"
 )
 
 // DefaultNodeHome default home directories for the application daemon
@@ -106,6 +108,7 @@ type App struct {
 	MucoinKeeper      mucoinmodulekeeper.Keeper
 	ServerKeeper      servermodulekeeper.Keeper
 	ServerTokenKeeper servertokenmodulekeeper.Keeper
+	SwapKeeper        swapmodulekeeper.Keeper
 }
 
 func init() {
@@ -186,6 +189,7 @@ func New(
 		&app.MucoinKeeper,
 		&app.ServerKeeper,
 		&app.ServerTokenKeeper,
+		&app.SwapKeeper,
 	); err != nil {
 		panic(err)
 	}
@@ -202,7 +206,7 @@ func New(
 		panic(err)
 	}
 
-	// Register the server token software upgrade handler.
+	// Register the server token + swap software upgrade handler.
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
 		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
@@ -214,7 +218,7 @@ func New(
 		},
 	)
 
-	// Add the server token store at the scheduled upgrade height.
+	// Add the server token and swap stores at the scheduled upgrade height.
 	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
 	if err != nil {
 		panic(err)
@@ -224,6 +228,7 @@ func New(
 		storeUpgrades := &storetypes.StoreUpgrades{
 			Added: []string{
 				servertokenmoduletypes.StoreKey,
+				swapmoduletypes.StoreKey,
 			},
 		}
 

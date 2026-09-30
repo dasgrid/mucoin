@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package mucoin.swap.v1;
+
+option go_package = "mucoin/x/swap/types";
+
+message Params {
+  // Total swap fee in basis points.
+  // 30 = 0.30%.
+  uint32 swap_fee_bps = 1;
+
+  // Portion of the total swap fee assigned to the protocol.
+  // 5 = 0.05%.
+  uint32 protocol_fee_bps = 2;
+}
