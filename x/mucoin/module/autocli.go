@@ -28,6 +28,11 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Short:     "Shows the reward pool address and available balance",
 				},
 				{
+					RpcMethod: "RewardLimits",
+					Use:       "reward-limits",
+					Short:     "Shows the reward limits and today's issuance",
+				},
+				{
 					RpcMethod:      "RewardsByWallet",
 					Use:            "rewards-by-wallet [wallet]",
 					Short:          "Lists rewards assigned to a MuCoin wallet",

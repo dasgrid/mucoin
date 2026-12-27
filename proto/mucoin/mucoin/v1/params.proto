@@ -15,4 +15,10 @@ message Params {
   // reward_issuer is the only account authorized to register rewards.
   // An empty value disables reward issuance.
   string reward_issuer = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  // max_reward_amount is the largest amount, in umuc, of a single reward.
+  uint64 max_reward_amount = 2;
+
+  // daily_reward_limit is the total, in umuc, that can be issued per UTC day.
+  uint64 daily_reward_limit = 3;
 }

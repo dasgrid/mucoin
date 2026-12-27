@@ -15,3 +15,11 @@ message Reward {
   int64 created_at = 8;
   string issuer = 9;
 }
+
+// RewardPeriod tracks how much was issued during a UTC day.
+message RewardPeriod {
+  // Days since the Unix epoch.
+  int64 day = 1;
+  // Amount issued during that day, in umuc.
+  uint64 issued = 2;
+}

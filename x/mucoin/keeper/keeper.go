@@ -27,6 +27,7 @@ type Keeper struct {
 	RewardReference   collections.Map[string, uint64]
 	RewardByWallet    collections.KeySet[collections.Pair[string, uint64]]
 	RewardByCharacter collections.KeySet[collections.Pair[string, uint64]]
+	RewardPeriod      collections.Item[types.RewardPeriod]
 }
 
 func NewKeeper(
@@ -71,6 +72,12 @@ func NewKeeper(
 				collections.StringKey,
 				collections.Uint64Key,
 			),
+		),
+		RewardPeriod: collections.NewItem(
+			sb,
+			types.RewardPeriodKey,
+			"rewardPeriod",
+			codec.CollValue[types.RewardPeriod](cdc),
 		),
 	}
 	schema, err := sb.Build()

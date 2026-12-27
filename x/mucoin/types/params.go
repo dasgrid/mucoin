@@ -7,7 +7,16 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
-// NewParams crea los parámetros del módulo.
+const (
+	// DefaultMaxRewardAmount is the largest single reward: 100 MUC in umuc.
+	DefaultMaxRewardAmount uint64 = 100_000_000
+
+	// DefaultDailyRewardLimit is the total issuance allowed per UTC day:
+	// 2,000 MUC in umuc.
+	DefaultDailyRewardLimit uint64 = 2_000_000_000
+)
+
+// NewParams crea los parámetros del módulo con los topes por defecto.
 func NewParams(rewardIssuer ...string) Params {
 	issuer := ""
 	if len(rewardIssuer) > 0 {
@@ -15,7 +24,9 @@ func NewParams(rewardIssuer ...string) Params {
 	}
 
 	return Params{
-		RewardIssuer: strings.TrimSpace(issuer),
+		RewardIssuer:     strings.TrimSpace(issuer),
+		MaxRewardAmount:  DefaultMaxRewardAmount,
+		DailyRewardLimit: DefaultDailyRewardLimit,
 	}
 }
 
@@ -35,6 +46,20 @@ func (p Params) Validate() error {
 
 	if _, err := sdk.AccAddressFromBech32(issuer); err != nil {
 		return fmt.Errorf("invalid reward issuer address: %w", err)
+	}
+
+	// Con la emisión activa los topes son obligatorios. Un MsgUpdateParams que
+	// los omita se rechaza en lugar de dejar el fondo sin límite.
+	if p.MaxRewardAmount == 0 {
+		return fmt.Errorf("max reward amount must be greater than zero")
+	}
+
+	if p.DailyRewardLimit < p.MaxRewardAmount {
+		return fmt.Errorf(
+			"daily reward limit %d must not be lower than max reward amount %d",
+			p.DailyRewardLimit,
+			p.MaxRewardAmount,
+		)
 	}
 
 	return nil

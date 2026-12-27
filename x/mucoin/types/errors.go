@@ -14,4 +14,6 @@ var (
 	ErrInvalidReference   = errorsmod.Register(ModuleName, 1107, "invalid reward reference")
 	ErrDuplicateReference = errorsmod.Register(ModuleName, 1108, "reward reference already exists")
 	ErrInsufficientFunds  = errorsmod.Register(ModuleName, 1109, "insufficient reward pool funds")
+	ErrRewardTooLarge     = errorsmod.Register(ModuleName, 1110, "reward exceeds the maximum amount")
+	ErrDailyLimitExceeded = errorsmod.Register(ModuleName, 1111, "daily reward limit exceeded")
 )

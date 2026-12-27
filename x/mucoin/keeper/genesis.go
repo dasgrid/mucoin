@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"context"
+	"errors"
 
 	"cosmossdk.io/collections"
 
@@ -38,6 +39,10 @@ func (k Keeper) InitGenesis(ctx context.Context, genState types.GenesisState) er
 		return err
 	}
 
+	if err := k.RewardPeriod.Set(ctx, genState.RewardPeriod); err != nil {
+		return err
+	}
+
 	return k.Params.Set(ctx, genState.Params)
 }
 
@@ -61,6 +66,11 @@ func (k Keeper) ExportGenesis(ctx context.Context) (*types.GenesisState, error) 
 
 	genesis.RewardCount, err = k.RewardSeq.Peek(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	genesis.RewardPeriod, err = k.RewardPeriod.Get(ctx)
+	if err != nil && !errors.Is(err, collections.ErrNotFound) {
 		return nil, err
 	}
 

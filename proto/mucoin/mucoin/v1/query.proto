@@ -55,6 +55,11 @@ service Query {
     option (google.api.http).get =
         "/mucoin/mucoin/v1/rewards/character/{character}";
   }
+
+  // RewardLimits returns the reward limits and the usage of the current UTC day.
+  rpc RewardLimits(QueryRewardLimitsRequest) returns (QueryRewardLimitsResponse) {
+    option (google.api.http).get = "/mucoin/mucoin/v1/reward_limits";
+  }
 }
 // QueryParamsRequest is request type for the Query/Params RPC method.
 message QueryParamsRequest {}
@@ -134,4 +139,17 @@ message QueryRewardsByCharacterRequest {
 message QueryRewardsByCharacterResponse {
   repeated Reward rewards = 1 [(gogoproto.nullable) = false];
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+// QueryRewardLimitsRequest is the Query/RewardLimits request type.
+message QueryRewardLimitsRequest {}
+
+// QueryRewardLimitsResponse is the Query/RewardLimits response type.
+message QueryRewardLimitsResponse {
+  uint64 max_reward_amount = 1;
+  uint64 daily_reward_limit = 2;
+  uint64 issued_today = 3;
+  uint64 remaining_today = 4;
+  // Unix time at which the next UTC day starts.
+  int64 resets_at = 5;
 }

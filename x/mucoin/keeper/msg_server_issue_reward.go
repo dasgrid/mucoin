@@ -77,6 +77,11 @@ func (k msgServer) IssueReward(
 		return nil, types.ErrDuplicateReference
 	}
 
+	period, err := k.checkRewardLimits(ctx, params, msg.Amount)
+	if err != nil {
+		return nil, err
+	}
+
 	rewardCoins := sdk.NewCoins(
 		sdk.NewCoin("umuc", sdkmath.NewIntFromUint64(msg.Amount)),
 	)
@@ -93,6 +98,10 @@ func (k msgServer) IssueReward(
 		rewardCoins,
 	); err != nil {
 		return nil, errorsmod.Wrap(types.ErrInsufficientFunds, err.Error())
+	}
+
+	if err := k.RewardPeriod.Set(ctx, period); err != nil {
+		return nil, errorsmod.Wrap(err, "failed to store reward period")
 	}
 
 	id, err := k.RewardSeq.Next(ctx)

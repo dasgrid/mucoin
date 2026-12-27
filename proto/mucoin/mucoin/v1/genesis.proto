@@ -18,4 +18,5 @@ message GenesisState {
   ];
   repeated Reward reward_list = 2 [(gogoproto.nullable) = false];
   uint64 reward_count = 3;
+  RewardPeriod reward_period = 4 [(gogoproto.nullable) = false];
 }
