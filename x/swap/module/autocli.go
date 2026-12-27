@@ -56,6 +56,16 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					},
 				},
 				{
+					RpcMethod: "QuoteTokens",
+					Use:       "quote-tokens [input-denom] [output-denom] [amount-in]",
+					Short:     "Quotes a swap between two server tokens",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
+						{ProtoField: "input_denom"},
+						{ProtoField: "output_denom"},
+						{ProtoField: "amount_in"},
+					},
+				},
+				{
 					RpcMethod: "LiquidityPosition",
 					Use:       "liquidity-position [pool-id] [provider]",
 					Short:     "Shows one liquidity position",
@@ -146,6 +156,17 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 						{ProtoField: "shares"},
 						{ProtoField: "min_muc_amount"},
 						{ProtoField: "min_token_amount"},
+					},
+				},
+				{
+					RpcMethod: "SwapTokens",
+					Use:       "swap-tokens [input-denom] [output-denom] [amount-in] [min-amount-out]",
+					Short:     "Swaps one server token for another through MUC",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{
+						{ProtoField: "input_denom"},
+						{ProtoField: "output_denom"},
+						{ProtoField: "amount_in"},
+						{ProtoField: "min_amount_out"},
 					},
 				},
 				{

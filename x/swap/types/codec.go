@@ -16,6 +16,7 @@ func RegisterInterfaces(
 		&MsgAddLiquidity{},
 		&MsgRemoveLiquidity{},
 		&MsgSwapExactIn{},
+		&MsgSwapTokens{},
 		&MsgWithdrawProtocolFees{},
 	)
 

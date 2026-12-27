@@ -40,6 +40,13 @@ service Query {
         "/mucoin/swap/v1/quote_exact_in";
   }
 
+  // Quotes a swap between two server tokens through MUC.
+  rpc QuoteTokens(QueryQuoteTokensRequest)
+      returns (QueryQuoteTokensResponse) {
+    option (google.api.http).get =
+        "/mucoin/swap/v1/quote_tokens";
+  }
+
   // Returns one provider position for one pool.
   rpc LiquidityPosition(QueryLiquidityPositionRequest)
       returns (QueryLiquidityPositionResponse) {
@@ -130,6 +137,26 @@ message QueryQuoteExactInResponse {
   string lp_fee = 5;
 
   string effective_input = 6;
+}
+
+message QueryQuoteTokensRequest {
+  string input_denom = 1;
+  string output_denom = 2;
+  string amount_in = 3;
+}
+
+message QueryQuoteTokensResponse {
+  string amount_out = 1;
+  string muc_amount = 2;
+
+  // Fee of the first pool, in the input token.
+  string input_fee = 3;
+
+  // Fee of the second pool, in umuc.
+  string muc_fee = 4;
+
+  uint64 input_pool_id = 5;
+  uint64 output_pool_id = 6;
 }
 
 message QueryLiquidityPositionRequest {
