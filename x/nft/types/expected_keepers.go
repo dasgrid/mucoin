@@ -20,5 +20,4 @@ type ServerTokenKeeper interface {
 type BankKeeper interface {
 	BlockedAddr(sdk.AccAddress) bool
 	SendCoins(ctx context.Context, from, to sdk.AccAddress, amt sdk.Coins) error
-	SendCoinsFromAccountToModule(ctx context.Context, sender sdk.AccAddress, recipientModule string, amt sdk.Coins) error
 }

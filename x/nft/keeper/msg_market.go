@@ -9,6 +9,7 @@ import (
 	errorsmod "cosmossdk.io/errors"
 	sdkmath "cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 
 	mucointypes "mucoin/x/mucoin/types"
 
@@ -140,7 +141,11 @@ func (k msgServer) Buy(ctx context.Context, req *types.MsgBuy) (*types.MsgBuyRes
 	}
 	coins := func(amount sdkmath.Int) sdk.Coins { return sdk.NewCoins(sdk.NewCoin(listing.Denom, amount)) }
 	if fee.IsPositive() {
-		if err := k.bankKeeper.SendCoinsFromAccountToModule(ctx, buyer, mucointypes.ModuleName, coins(fee)); err != nil {
+		// The reward pool was funded before it was registered as a module
+		// account, so mucoin-1 holds it as a base account and the bank methods
+		// that look up a module account panic. Send to its address instead.
+		pool := authtypes.NewModuleAddress(mucointypes.ModuleName)
+		if err := k.bankKeeper.SendCoins(ctx, buyer, pool, coins(fee)); err != nil {
 			return nil, errorsmod.Wrap(types.ErrInsufficientFunds, err.Error())
 		}
 	}

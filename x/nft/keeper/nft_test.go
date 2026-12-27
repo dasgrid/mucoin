@@ -50,7 +50,7 @@ func (mockTokens) GetServerToken(_ context.Context, id uint64) (servertokentypes
 	return servertokentypes.ServerToken{ServerId: 1, Denom: testToken}, nil
 }
 
-// mockBank keeps real balances by address. Modules use their name.
+// mockBank keeps real balances by address.
 type mockBank struct {
 	balances map[string]sdk.Coins
 	blocked  string
@@ -71,10 +71,6 @@ func (m *mockBank) move(from, to string, amt sdk.Coins) error {
 
 func (m *mockBank) SendCoins(_ context.Context, from, to sdk.AccAddress, amt sdk.Coins) error {
 	return m.move(string(from), string(to), amt)
-}
-
-func (m *mockBank) SendCoinsFromAccountToModule(_ context.Context, from sdk.AccAddress, module string, amt sdk.Coins) error {
-	return m.move(string(from), module, amt)
 }
 
 type fixture struct {
@@ -385,7 +381,7 @@ func TestMarket(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, &types.MsgBuyResponse{NetworkFee: "100000", Royalty: "500000", SellerAmount: "9400019"}, response)
 	require.Equal(t, "0", balance(f.raw(f.bob), "umuc"))
-	require.Equal(t, "100000", balance("mucoin", "umuc"))
+	require.Equal(t, "100000", balance(string(authtypes.NewModuleAddress("mucoin")), "umuc"))
 	require.Equal(t, "500000", balance(f.raw(f.owner), "umuc"))
 	require.Equal(t, "9400019", balance(f.raw(f.alice), "umuc"))
 	require.Equal(t, f.bob, f.nft(nft).Owner)
