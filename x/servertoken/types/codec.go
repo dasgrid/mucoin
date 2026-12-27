@@ -13,6 +13,8 @@ func RegisterInterfaces(registrar codectypes.InterfaceRegistry) {
 		&MsgCreateServerToken{},
 		&MsgMintServerToken{},
 		&MsgBurnServerToken{},
+		&MsgSetRewardWallet{},
+		&MsgIssueTokenReward{},
 	)
 
 	msgservice.RegisterMsgServiceDesc(registrar, &_Msg_serviceDesc)

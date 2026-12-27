@@ -6,7 +6,6 @@ import (
 	"cosmossdk.io/core/appmodule"
 	"cosmossdk.io/depinject"
 	"cosmossdk.io/log/v2"
-	"fmt"
 	circuitkeeper "github.com/cosmos/cosmos-sdk/contrib/x/circuit/keeper"
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
@@ -48,9 +47,7 @@ import (
 	mucoinmodulekeeper "mucoin/x/mucoin/keeper"
 	servermodulekeeper "mucoin/x/server/keeper"
 	servertokenmodulekeeper "mucoin/x/servertoken/keeper"
-	servertokenmoduletypes "mucoin/x/servertoken/types"
 	swapmodulekeeper "mucoin/x/swap/keeper"
-	swapmoduletypes "mucoin/x/swap/types"
 )
 
 const (
@@ -62,7 +59,7 @@ const (
 	ChainCoinType = 118
 
 	// UpgradeName is the on-chain software upgrade plan name.
-	UpgradeName = "server-token-swap-v1"
+	UpgradeName = "v0.11.0"
 )
 
 // DefaultNodeHome default home directories for the application daemon
@@ -131,51 +128,6 @@ func AppConfig() depinject.Config {
 				genutiltypes.ModuleName: genutil.NewAppModuleBasic(genutiltypes.DefaultMessageValidator),
 			},
 		),
-	)
-}
-
-// runServerTokenSwapUpgrade performs state normalization required by
-// server-token-swap-v1 and then runs module migrations.
-func (app *App) runServerTokenSwapUpgrade(
-	ctx context.Context,
-	fromVM module.VersionMap,
-) (module.VersionMap, error) {
-	nextServerID, err := app.ServerKeeper.ServerSeq.Peek(ctx)
-	if err != nil {
-		return nil, fmt.Errorf(
-			"failed to read server sequence before upgrade: %w",
-			err,
-		)
-	}
-
-	if nextServerID == 0 {
-		servers, err := app.ServerKeeper.Server.Iterate(ctx, nil)
-		if err != nil {
-			return nil, fmt.Errorf(
-				"failed to inspect servers before upgrade: %w",
-				err,
-			)
-		}
-		defer servers.Close()
-
-		if servers.Valid() {
-			return nil, fmt.Errorf(
-				"invalid server state: server sequence is 0 while servers already exist",
-			)
-		}
-
-		if err := app.ServerKeeper.ServerSeq.Set(ctx, 1); err != nil {
-			return nil, fmt.Errorf(
-				"failed to normalize server sequence: %w",
-				err,
-			)
-		}
-	}
-
-	return app.ModuleManager.RunMigrations(
-		ctx,
-		app.Configurator(),
-		fromVM,
 	)
 }
 
@@ -252,35 +204,14 @@ func New(
 		panic(err)
 	}
 
-	// Register the server token + swap software upgrade handler.
+	// v0.11.0 adds no stores: it only runs the module migrations
+	// (x/feegrant 2 to 3 and x/mucoin 1 to 2).
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
-		func(ctx context.Context, plan upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
-			return app.runServerTokenSwapUpgrade(ctx, fromVM)
+		func(ctx context.Context, _ upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
+			return app.ModuleManager.RunMigrations(ctx, app.Configurator(), fromVM)
 		},
 	)
-
-	// Add the server token and swap stores at the scheduled upgrade height.
-	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
-	if err != nil {
-		panic(err)
-	}
-
-	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
-		storeUpgrades := &storetypes.StoreUpgrades{
-			Added: []string{
-				servertokenmoduletypes.StoreKey,
-				swapmoduletypes.StoreKey,
-			},
-		}
-
-		app.SetStoreLoader(
-			upgradetypes.UpgradeStoreLoader(
-				upgradeInfo.Height,
-				storeUpgrades,
-			),
-		)
-	}
 
 	/****  Module Options ****/
 

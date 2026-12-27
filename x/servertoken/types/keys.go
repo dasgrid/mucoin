@@ -22,4 +22,11 @@ var (
 	ServerTokenKey  = collections.NewPrefix("servertoken/value/")
 	TokenByDenomKey = collections.NewPrefix("servertoken/by_denom/")
 	TokenByAdminKey = collections.NewPrefix("servertoken/by_admin/")
+
+	RewardWalletKey         = collections.NewPrefix("servertoken/reward_wallet/")
+	TokenRewardKey          = collections.NewPrefix("servertoken/reward/value/")
+	TokenRewardCountKey     = collections.NewPrefix("servertoken/reward/count/")
+	TokenRewardReferenceKey = collections.NewPrefix("servertoken/reward/reference/")
+	TokenRewardByServerKey  = collections.NewPrefix("servertoken/reward/by_server/")
+	TokenRewardByWalletKey  = collections.NewPrefix("servertoken/reward/by_wallet/")
 )

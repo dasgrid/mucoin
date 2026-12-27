@@ -23,4 +23,7 @@ var (
 	ErrInvalidMintLimit   = errorsmod.Register(ModuleName, 1317, "invalid mint limit")
 	ErrInvalidMintPeriod  = errorsmod.Register(ModuleName, 1318, "invalid mint period")
 	ErrMintLimitExceeded  = errorsmod.Register(ModuleName, 1319, "mint limit exceeded")
+	ErrInvalidReward      = errorsmod.Register(ModuleName, 1320, "invalid token reward")
+	ErrDuplicateReference = errorsmod.Register(ModuleName, 1321, "token reward reference already exists")
+	ErrInsufficientFunds  = errorsmod.Register(ModuleName, 1322, "insufficient reward wallet funds")
 )

@@ -17,6 +17,15 @@ type ServerKeeper interface {
 }
 
 type BankKeeper interface {
+	BlockedAddr(sdk.AccAddress) bool
+
+	SendCoins(
+		ctx context.Context,
+		fromAddr sdk.AccAddress,
+		toAddr sdk.AccAddress,
+		amt sdk.Coins,
+	) error
+
 	SpendableCoins(
 		context.Context,
 		sdk.AccAddress,

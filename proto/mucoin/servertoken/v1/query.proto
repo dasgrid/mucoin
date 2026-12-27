@@ -7,6 +7,7 @@ import "google/api/annotations.proto";
 import "gogoproto/gogo.proto";
 import "mucoin/servertoken/v1/params.proto";
 import "mucoin/servertoken/v1/server_token.proto";
+import "mucoin/servertoken/v1/token_reward.proto";
 
 option go_package = "mucoin/x/servertoken/types";
 
@@ -35,6 +36,33 @@ service Query {
       returns (QueryTokensByAdminResponse) {
     option (google.api.http).get =
         "/mucoin/servertoken/v1/tokens/admin/{admin}";
+  }
+
+  // RewardWallet returns the wallet that pays the rewards of a server.
+  rpc RewardWallet(QueryRewardWalletRequest) returns (QueryRewardWalletResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/reward_wallet/{server_id}";
+  }
+
+  // TokenRewardByReference finds a reward by its reference within a server.
+  rpc TokenRewardByReference(QueryTokenRewardByReferenceRequest)
+      returns (QueryTokenRewardByReferenceResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/rewards/server/{server_id}/reference/{reference}";
+  }
+
+  // TokenRewardsByServer lists the rewards paid by a server.
+  rpc TokenRewardsByServer(QueryTokenRewardsByServerRequest)
+      returns (QueryTokenRewardsByServerResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/rewards/server/{server_id}";
+  }
+
+  // TokenRewardsByWallet lists the token rewards received by a wallet.
+  rpc TokenRewardsByWallet(QueryTokenRewardsByWalletRequest)
+      returns (QueryTokenRewardsByWalletResponse) {
+    option (google.api.http).get =
+        "/mucoin/servertoken/v1/rewards/wallet/{wallet}";
   }
 }
 
@@ -84,5 +112,42 @@ message QueryTokensByAdminRequest {
 
 message QueryTokensByAdminResponse {
   repeated QueryTokenResponse tokens = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryRewardWalletRequest {
+  uint64 server_id = 1;
+}
+
+message QueryRewardWalletResponse {
+  string wallet = 1;
+}
+
+message QueryTokenRewardByReferenceRequest {
+  uint64 server_id = 1;
+  string reference = 2;
+}
+
+message QueryTokenRewardByReferenceResponse {
+  TokenReward reward = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryTokenRewardsByServerRequest {
+  uint64 server_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryTokenRewardsByServerResponse {
+  repeated TokenReward rewards = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryTokenRewardsByWalletRequest {
+  string wallet = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryTokenRewardsByWalletResponse {
+  repeated TokenReward rewards = 1 [(gogoproto.nullable) = false];
   cosmos.base.query.v1beta1.PageResponse pagination = 2;
 }

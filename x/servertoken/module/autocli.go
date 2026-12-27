@@ -24,6 +24,30 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 						{ProtoField: "server_id"},
 					},
 				},
+				{
+					RpcMethod:      "RewardWallet",
+					Use:            "reward-wallet [server-id]",
+					Short:          "Shows the wallet that pays the rewards of a server",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "server_id"}},
+				},
+				{
+					RpcMethod:      "TokenRewardByReference",
+					Use:            "token-reward-by-reference [server-id] [reference]",
+					Short:          "Finds a token reward by its reference",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "server_id"}, {ProtoField: "reference"}},
+				},
+				{
+					RpcMethod:      "TokenRewardsByServer",
+					Use:            "token-rewards-by-server [server-id]",
+					Short:          "Lists the token rewards paid by a server",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "server_id"}},
+				},
+				{
+					RpcMethod:      "TokenRewardsByWallet",
+					Use:            "token-rewards-by-wallet [wallet]",
+					Short:          "Lists the token rewards received by a wallet",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "wallet"}},
+				},
 			},
 		},
 
@@ -60,6 +84,18 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 						{ProtoField: "amount"},
 						{ProtoField: "recipient"},
 					},
+				},
+				{
+					RpcMethod:      "SetRewardWallet",
+					Use:            "set-reward-wallet [server-id] [wallet]",
+					Short:          "Sets the wallet that pays the token rewards of a server",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "server_id"}, {ProtoField: "wallet"}},
+				},
+				{
+					RpcMethod:      "IssueTokenReward",
+					Use:            "issue-token-reward [server-id] [wallet] [character] [amount] [reason] [reference]",
+					Short:          "Pays a reward with the server token",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "server_id"}, {ProtoField: "wallet"}, {ProtoField: "character"}, {ProtoField: "amount"}, {ProtoField: "reason"}, {ProtoField: "reference"}},
 				},
 				{
 					RpcMethod: "BurnServerToken",

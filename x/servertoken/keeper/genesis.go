@@ -46,7 +46,19 @@ func (k Keeper) InitGenesis(
 		}
 	}
 
-	return nil
+	for _, entry := range genState.RewardWallets {
+		if err := k.RewardWallet.Set(ctx, entry.ServerId, entry.Wallet); err != nil {
+			return err
+		}
+	}
+
+	for _, reward := range genState.TokenRewards {
+		if err := k.storeTokenReward(ctx, reward); err != nil {
+			return err
+		}
+	}
+
+	return k.TokenRewardSeq.Set(ctx, genState.TokenRewardCount)
 }
 
 // ExportGenesis exports the complete x/servertoken state.
@@ -78,6 +90,32 @@ func (k Keeper) ExportGenesis(
 			return false, nil
 		},
 	)
+	if err != nil {
+		return nil, err
+	}
+
+	err = k.RewardWallet.Walk(ctx, nil, func(serverID uint64, wallet string) (bool, error) {
+		genesis.RewardWallets = append(genesis.RewardWallets, types.ServerRewardWallet{
+			ServerId: serverID,
+			Wallet:   wallet,
+		})
+
+		return false, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	err = k.TokenReward.Walk(ctx, nil, func(_ uint64, reward types.TokenReward) (bool, error) {
+		genesis.TokenRewards = append(genesis.TokenRewards, reward)
+
+		return false, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	genesis.TokenRewardCount, err = k.TokenRewardSeq.Peek(ctx)
 	if err != nil {
 		return nil, err
 	}

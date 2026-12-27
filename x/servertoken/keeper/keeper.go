@@ -26,6 +26,13 @@ type Keeper struct {
 	ServerToken  collections.Map[uint64, types.ServerToken]
 	TokenByDenom collections.Map[string, uint64]
 	TokenByAdmin collections.KeySet[collections.Pair[string, uint64]]
+
+	RewardWallet         collections.Map[uint64, string]
+	TokenReward          collections.Map[uint64, types.TokenReward]
+	TokenRewardSeq       collections.Sequence
+	TokenRewardReference collections.Map[collections.Pair[uint64, string], uint64]
+	TokenRewardByServer  collections.KeySet[collections.Pair[uint64, uint64]]
+	TokenRewardByWallet  collections.KeySet[collections.Pair[string, uint64]]
 }
 
 func NewKeeper(
@@ -81,6 +88,59 @@ func NewKeeper(
 			sb,
 			types.TokenByAdminKey,
 			"tokenByAdmin",
+			collections.PairKeyCodec(
+				collections.StringKey,
+				collections.Uint64Key,
+			),
+		),
+
+		RewardWallet: collections.NewMap(
+			sb,
+			types.RewardWalletKey,
+			"rewardWallet",
+			collections.Uint64Key,
+			collections.StringValue,
+		),
+
+		TokenReward: collections.NewMap(
+			sb,
+			types.TokenRewardKey,
+			"tokenReward",
+			collections.Uint64Key,
+			codec.CollValue[types.TokenReward](cdc),
+		),
+
+		TokenRewardSeq: collections.NewSequence(
+			sb,
+			types.TokenRewardCountKey,
+			"tokenRewardSequence",
+		),
+
+		TokenRewardReference: collections.NewMap(
+			sb,
+			types.TokenRewardReferenceKey,
+			"tokenRewardReference",
+			collections.PairKeyCodec(
+				collections.Uint64Key,
+				collections.StringKey,
+			),
+			collections.Uint64Value,
+		),
+
+		TokenRewardByServer: collections.NewKeySet(
+			sb,
+			types.TokenRewardByServerKey,
+			"tokenRewardByServer",
+			collections.PairKeyCodec(
+				collections.Uint64Key,
+				collections.Uint64Key,
+			),
+		),
+
+		TokenRewardByWallet: collections.NewKeySet(
+			sb,
+			types.TokenRewardByWalletKey,
+			"tokenRewardByWallet",
 			collections.PairKeyCodec(
 				collections.StringKey,
 				collections.Uint64Key,

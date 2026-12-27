@@ -49,5 +49,50 @@ func (gs GenesisState) Validate() error {
 		denoms[denom] = true
 	}
 
+	rewardWallets := make(map[uint64]bool)
+	for _, entry := range gs.RewardWallets {
+		if entry.ServerId == 0 || strings.TrimSpace(entry.Wallet) == "" {
+			return fmt.Errorf("invalid reward wallet for server %d", entry.ServerId)
+		}
+
+		if rewardWallets[entry.ServerId] {
+			return fmt.Errorf("duplicated reward wallet for server %d", entry.ServerId)
+		}
+
+		rewardWallets[entry.ServerId] = true
+	}
+
+	rewardIDs := make(map[uint64]bool)
+	references := make(map[string]bool)
+	for _, reward := range gs.TokenRewards {
+		if reward.Id >= gs.TokenRewardCount {
+			return fmt.Errorf(
+				"token reward id %d must be lower than count %d",
+				reward.Id,
+				gs.TokenRewardCount,
+			)
+		}
+
+		if reward.ServerId == 0 || strings.TrimSpace(reward.Wallet) == "" {
+			return fmt.Errorf("invalid token reward %d", reward.Id)
+		}
+
+		if err := ValidateRewardMetadata(
+			reward.Character,
+			reward.Reason,
+			reward.Reference,
+		); err != nil {
+			return fmt.Errorf("invalid token reward %d: %w", reward.Id, err)
+		}
+
+		reference := fmt.Sprintf("%d/%s", reward.ServerId, reward.Reference)
+		if rewardIDs[reward.Id] || references[reference] {
+			return fmt.Errorf("duplicated token reward %d", reward.Id)
+		}
+
+		rewardIDs[reward.Id] = true
+		references[reference] = true
+	}
+
 	return gs.Params.Validate()
 }

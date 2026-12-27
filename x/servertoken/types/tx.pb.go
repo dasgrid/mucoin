@@ -489,6 +489,242 @@ func (m *MsgBurnServerTokenResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_MsgBurnServerTokenResponse proto.InternalMessageInfo
 
+type MsgSetRewardWallet struct {
+	Creator  string `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
+	ServerId uint64 `protobuf:"varint,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	// Empty revokes the current reward wallet.
+	Wallet string `protobuf:"bytes,3,opt,name=wallet,proto3" json:"wallet,omitempty"`
+}
+
+func (m *MsgSetRewardWallet) Reset()         { *m = MsgSetRewardWallet{} }
+func (m *MsgSetRewardWallet) String() string { return proto.CompactTextString(m) }
+func (*MsgSetRewardWallet) ProtoMessage()    {}
+func (*MsgSetRewardWallet) Descriptor() ([]byte, []int) {
+	return fileDescriptor_afe9cba1bcf2d82f, []int{8}
+}
+func (m *MsgSetRewardWallet) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgSetRewardWallet) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgSetRewardWallet.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgSetRewardWallet) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgSetRewardWallet.Merge(m, src)
+}
+func (m *MsgSetRewardWallet) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgSetRewardWallet) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgSetRewardWallet.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgSetRewardWallet proto.InternalMessageInfo
+
+func (m *MsgSetRewardWallet) GetCreator() string {
+	if m != nil {
+		return m.Creator
+	}
+	return ""
+}
+
+func (m *MsgSetRewardWallet) GetServerId() uint64 {
+	if m != nil {
+		return m.ServerId
+	}
+	return 0
+}
+
+func (m *MsgSetRewardWallet) GetWallet() string {
+	if m != nil {
+		return m.Wallet
+	}
+	return ""
+}
+
+type MsgSetRewardWalletResponse struct {
+}
+
+func (m *MsgSetRewardWalletResponse) Reset()         { *m = MsgSetRewardWalletResponse{} }
+func (m *MsgSetRewardWalletResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgSetRewardWalletResponse) ProtoMessage()    {}
+func (*MsgSetRewardWalletResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_afe9cba1bcf2d82f, []int{9}
+}
+func (m *MsgSetRewardWalletResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgSetRewardWalletResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgSetRewardWalletResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgSetRewardWalletResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgSetRewardWalletResponse.Merge(m, src)
+}
+func (m *MsgSetRewardWalletResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgSetRewardWalletResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgSetRewardWalletResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgSetRewardWalletResponse proto.InternalMessageInfo
+
+type MsgIssueTokenReward struct {
+	// Reward wallet authorized by the server owner. It pays the reward.
+	Creator   string `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
+	ServerId  uint64 `protobuf:"varint,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	Wallet    string `protobuf:"bytes,3,opt,name=wallet,proto3" json:"wallet,omitempty"`
+	Character string `protobuf:"bytes,4,opt,name=character,proto3" json:"character,omitempty"`
+	// Integer amount in the token base unit.
+	Amount string `protobuf:"bytes,5,opt,name=amount,proto3" json:"amount,omitempty"`
+	Reason string `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Can be used only once per server.
+	Reference string `protobuf:"bytes,7,opt,name=reference,proto3" json:"reference,omitempty"`
+}
+
+func (m *MsgIssueTokenReward) Reset()         { *m = MsgIssueTokenReward{} }
+func (m *MsgIssueTokenReward) String() string { return proto.CompactTextString(m) }
+func (*MsgIssueTokenReward) ProtoMessage()    {}
+func (*MsgIssueTokenReward) Descriptor() ([]byte, []int) {
+	return fileDescriptor_afe9cba1bcf2d82f, []int{10}
+}
+func (m *MsgIssueTokenReward) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgIssueTokenReward) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgIssueTokenReward.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgIssueTokenReward) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgIssueTokenReward.Merge(m, src)
+}
+func (m *MsgIssueTokenReward) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgIssueTokenReward) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgIssueTokenReward.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgIssueTokenReward proto.InternalMessageInfo
+
+func (m *MsgIssueTokenReward) GetCreator() string {
+	if m != nil {
+		return m.Creator
+	}
+	return ""
+}
+
+func (m *MsgIssueTokenReward) GetServerId() uint64 {
+	if m != nil {
+		return m.ServerId
+	}
+	return 0
+}
+
+func (m *MsgIssueTokenReward) GetWallet() string {
+	if m != nil {
+		return m.Wallet
+	}
+	return ""
+}
+
+func (m *MsgIssueTokenReward) GetCharacter() string {
+	if m != nil {
+		return m.Character
+	}
+	return ""
+}
+
+func (m *MsgIssueTokenReward) GetAmount() string {
+	if m != nil {
+		return m.Amount
+	}
+	return ""
+}
+
+func (m *MsgIssueTokenReward) GetReason() string {
+	if m != nil {
+		return m.Reason
+	}
+	return ""
+}
+
+func (m *MsgIssueTokenReward) GetReference() string {
+	if m != nil {
+		return m.Reference
+	}
+	return ""
+}
+
+type MsgIssueTokenRewardResponse struct {
+	Id uint64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+}
+
+func (m *MsgIssueTokenRewardResponse) Reset()         { *m = MsgIssueTokenRewardResponse{} }
+func (m *MsgIssueTokenRewardResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgIssueTokenRewardResponse) ProtoMessage()    {}
+func (*MsgIssueTokenRewardResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_afe9cba1bcf2d82f, []int{11}
+}
+func (m *MsgIssueTokenRewardResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgIssueTokenRewardResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgIssueTokenRewardResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgIssueTokenRewardResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgIssueTokenRewardResponse.Merge(m, src)
+}
+func (m *MsgIssueTokenRewardResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgIssueTokenRewardResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgIssueTokenRewardResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgIssueTokenRewardResponse proto.InternalMessageInfo
+
+func (m *MsgIssueTokenRewardResponse) GetId() uint64 {
+	if m != nil {
+		return m.Id
+	}
+	return 0
+}
+
 func init() {
 	proto.RegisterType((*MsgUpdateParams)(nil), "mucoin.servertoken.v1.MsgUpdateParams")
 	proto.RegisterType((*MsgUpdateParamsResponse)(nil), "mucoin.servertoken.v1.MsgUpdateParamsResponse")
@@ -498,57 +734,72 @@ func init() {
 	proto.RegisterType((*MsgMintServerTokenResponse)(nil), "mucoin.servertoken.v1.MsgMintServerTokenResponse")
 	proto.RegisterType((*MsgBurnServerToken)(nil), "mucoin.servertoken.v1.MsgBurnServerToken")
 	proto.RegisterType((*MsgBurnServerTokenResponse)(nil), "mucoin.servertoken.v1.MsgBurnServerTokenResponse")
+	proto.RegisterType((*MsgSetRewardWallet)(nil), "mucoin.servertoken.v1.MsgSetRewardWallet")
+	proto.RegisterType((*MsgSetRewardWalletResponse)(nil), "mucoin.servertoken.v1.MsgSetRewardWalletResponse")
+	proto.RegisterType((*MsgIssueTokenReward)(nil), "mucoin.servertoken.v1.MsgIssueTokenReward")
+	proto.RegisterType((*MsgIssueTokenRewardResponse)(nil), "mucoin.servertoken.v1.MsgIssueTokenRewardResponse")
 }
 
 func init() { proto.RegisterFile("mucoin/servertoken/v1/tx.proto", fileDescriptor_afe9cba1bcf2d82f) }
 
 var fileDescriptor_afe9cba1bcf2d82f = []byte{
-	// 707 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xc4, 0x55, 0x3f, 0x6f, 0x13, 0x3f,
-	0x18, 0xce, 0xfd, 0xd2, 0xa6, 0x8d, 0xfb, 0x4f, 0xf5, 0x2f, 0xb4, 0xd7, 0xa3, 0x3d, 0xa2, 0x13,
-	0xa0, 0x50, 0xc4, 0x45, 0x4d, 0x2b, 0x90, 0x3a, 0x41, 0x10, 0x03, 0x12, 0x91, 0xaa, 0x0b, 0x2c,
-	0x2c, 0xd1, 0x35, 0x67, 0x0e, 0x8b, 0xd8, 0x3e, 0x9d, 0x7d, 0x55, 0xb2, 0x21, 0x46, 0x58, 0xf8,
-	0x18, 0x8c, 0x1d, 0xe0, 0x13, 0xc0, 0xd0, 0x05, 0xa9, 0x62, 0x62, 0x42, 0xa8, 0x1d, 0xfa, 0x35,
-	0xd0, 0xd9, 0x4e, 0xda, 0x5e, 0x93, 0x50, 0x06, 0xc4, 0x12, 0xdd, 0xfb, 0x3e, 0x8f, 0x5f, 0x3f,
-	0xef, 0xfb, 0xd8, 0x0e, 0xb0, 0x49, 0xd2, 0x66, 0x98, 0x56, 0x39, 0x8a, 0xf7, 0x50, 0x2c, 0xd8,
-	0x2b, 0x44, 0xab, 0x7b, 0x1b, 0x55, 0xd1, 0x75, 0xa3, 0x98, 0x09, 0x06, 0xaf, 0x28, 0xdc, 0x3d,
-	0x83, 0xbb, 0x7b, 0x1b, 0xd6, 0xa2, 0x4f, 0x30, 0x65, 0x55, 0xf9, 0xab, 0x98, 0xd6, 0x72, 0x9b,
-	0x71, 0xc2, 0x78, 0x95, 0xf0, 0x30, 0xad, 0x40, 0x78, 0xa8, 0x81, 0x15, 0x05, 0xb4, 0x64, 0x54,
-	0x55, 0x81, 0x86, 0x4a, 0x21, 0x0b, 0x99, 0xca, 0xa7, 0x5f, 0x3a, 0xeb, 0x0c, 0xd7, 0x14, 0xf9,
-	0xb1, 0x4f, 0xfa, 0x2b, 0x2b, 0xc3, 0x39, 0x2a, 0x6c, 0x29, 0x9d, 0x92, 0xe9, 0x7c, 0x31, 0xc0,
-	0x42, 0x83, 0x87, 0xcf, 0xa2, 0xc0, 0x17, 0x68, 0x47, 0xd6, 0x80, 0x77, 0x41, 0xd1, 0x4f, 0xc4,
-	0x4b, 0x16, 0x63, 0xd1, 0x33, 0x8d, 0xb2, 0x51, 0x29, 0xd6, 0xcd, 0x6f, 0x1f, 0xef, 0x94, 0xb4,
-	0xb8, 0x07, 0x41, 0x10, 0x23, 0xce, 0x9b, 0x22, 0xc6, 0x34, 0xf4, 0x4e, 0xa9, 0xf0, 0x3e, 0x28,
-	0x28, 0x15, 0xe6, 0x7f, 0x65, 0xa3, 0x32, 0x53, 0x5b, 0x73, 0x87, 0x8e, 0xc7, 0x55, 0xdb, 0xd4,
-	0x8b, 0x07, 0x3f, 0xae, 0xe5, 0x3e, 0x9c, 0xec, 0xaf, 0x1b, 0x9e, 0x5e, 0xb7, 0x7d, 0xef, 0xcd,
-	0xc9, 0xfe, 0xfa, 0x69, 0xc5, 0xb7, 0x27, 0xfb, 0xeb, 0xd7, 0x75, 0x2b, 0xdd, 0x73, 0xcd, 0x64,
-	0x24, 0x3b, 0x2b, 0x60, 0x39, 0x93, 0xf2, 0x10, 0x8f, 0x18, 0xe5, 0xc8, 0xf9, 0x94, 0x07, 0xa5,
-	0x06, 0x0f, 0x1f, 0xc6, 0xc8, 0x17, 0xa8, 0x29, 0x6b, 0x3c, 0x4d, 0x6b, 0xc0, 0x1a, 0x98, 0x6a,
-	0xa7, 0x49, 0x16, 0xff, 0xb6, 0xc9, 0x3e, 0x11, 0x5e, 0x05, 0x45, 0x3d, 0x44, 0x1c, 0xc8, 0x2e,
-	0x27, 0xbc, 0x69, 0x95, 0x78, 0x1c, 0x40, 0x08, 0x26, 0xa8, 0x4f, 0x90, 0x99, 0x4f, 0xab, 0x79,
-	0xf2, 0x1b, 0x2e, 0x81, 0x02, 0xef, 0x91, 0x5d, 0xd6, 0x31, 0x27, 0x64, 0x56, 0x47, 0xd0, 0x02,
-	0xd3, 0x3c, 0xd9, 0x0d, 0x10, 0x65, 0xc4, 0x9c, 0x94, 0xc8, 0x20, 0x4e, 0xb1, 0x00, 0xb5, 0x31,
-	0xf1, 0x3b, 0xdc, 0x2c, 0x94, 0x8d, 0xca, 0x9c, 0x37, 0x88, 0xe1, 0x1a, 0x00, 0xc4, 0xef, 0xb6,
-	0x78, 0x12, 0x45, 0x9d, 0x9e, 0x39, 0x25, 0x57, 0x16, 0x89, 0xdf, 0x6d, 0xca, 0x04, 0xbc, 0x01,
-	0xe6, 0x31, 0xc5, 0x02, 0xfb, 0x9d, 0x3e, 0x65, 0x5a, 0x52, 0xe6, 0x74, 0x56, 0xd3, 0x1e, 0x81,
-	0x59, 0x05, 0xb7, 0x08, 0x0b, 0x50, 0xc7, 0x2c, 0x96, 0x8d, 0xca, 0x7c, 0xcd, 0x19, 0xe1, 0x97,
-	0x5a, 0xd4, 0x48, 0x99, 0xde, 0x0c, 0x3f, 0x0d, 0xa4, 0x18, 0x4c, 0x45, 0xab, 0x83, 0x09, 0x16,
-	0x26, 0xd0, 0x62, 0x30, 0x15, 0x4f, 0xd2, 0x04, 0x74, 0xc1, 0xff, 0x12, 0x8e, 0x50, 0x8c, 0x59,
-	0xd0, 0xe2, 0xa8, 0xcd, 0x68, 0xc0, 0xcd, 0x19, 0x39, 0xb6, 0xc5, 0x14, 0xda, 0x91, 0x48, 0x53,
-	0x01, 0xdb, 0xb3, 0xa9, 0xfb, 0xfd, 0x51, 0x3b, 0x5b, 0x60, 0x75, 0x98, 0x6d, 0x7d, 0x5f, 0x61,
-	0x09, 0x4c, 0xaa, 0xf1, 0x49, 0xf3, 0x3c, 0x15, 0x38, 0x9f, 0x0d, 0x00, 0x1b, 0x3c, 0x6c, 0x60,
-	0x2a, 0xfe, 0xaa, 0xd7, 0x4b, 0xa0, 0xe0, 0x13, 0x96, 0x50, 0xa1, 0xdd, 0xd6, 0x51, 0x7a, 0x77,
-	0x62, 0xd4, 0xc6, 0x11, 0x46, 0x54, 0x28, 0xcb, 0xc7, 0xdd, 0x9d, 0x01, 0x35, 0xd3, 0xfb, 0x2a,
-	0xb0, 0x2e, 0x36, 0x31, 0x38, 0xd1, 0xef, 0x54, 0x8f, 0xf5, 0x24, 0xa6, 0xff, 0xa2, 0xc7, 0xa1,
-	0x5a, 0x33, 0x62, 0xfa, 0x5a, 0x6b, 0x5f, 0xf3, 0x20, 0xdf, 0xe0, 0x21, 0x7c, 0x01, 0x66, 0xcf,
-	0xbd, 0x31, 0x37, 0x47, 0x9c, 0xb5, 0xcc, 0x2d, 0xb6, 0xdc, 0xcb, 0xf1, 0x06, 0xa7, 0x22, 0x01,
-	0x8b, 0x17, 0x6f, 0xfa, 0xed, 0xd1, 0x45, 0x2e, 0x90, 0xad, 0xcd, 0x3f, 0x20, 0x0f, 0xb6, 0x65,
-	0x60, 0x21, 0x7b, 0xe4, 0x6e, 0x8d, 0xae, 0x93, 0xa1, 0x5a, 0x1b, 0x97, 0xa6, 0x9e, 0xdd, 0x30,
-	0xeb, 0xff, 0x98, 0x0d, 0x33, 0xd4, 0x71, 0x1b, 0x8e, 0x30, 0xd2, 0x9a, 0x7c, 0x9d, 0xbe, 0xd4,
-	0xf5, 0xad, 0x83, 0x23, 0xdb, 0x38, 0x3c, 0xb2, 0x8d, 0x9f, 0x47, 0xb6, 0xf1, 0xfe, 0xd8, 0xce,
-	0x1d, 0x1e, 0xdb, 0xb9, 0xef, 0xc7, 0x76, 0xee, 0xb9, 0x35, 0xf4, 0xa1, 0x16, 0xbd, 0x08, 0xf1,
-	0xdd, 0x82, 0xfc, 0xb3, 0xd9, 0xfc, 0x15, 0x00, 0x00, 0xff, 0xff, 0x35, 0x76, 0x5a, 0xaf, 0x50,
-	0x07, 0x00, 0x00,
+	// 885 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xc4, 0x56, 0xcf, 0x6f, 0x1b, 0x45,
+	0x14, 0xce, 0x26, 0xb1, 0x1b, 0xbf, 0xa4, 0x29, 0x99, 0x86, 0x74, 0xbb, 0x4d, 0x4d, 0x64, 0xf1,
+	0xc3, 0x04, 0xd5, 0x26, 0x6e, 0xc5, 0x8f, 0x9c, 0x20, 0x88, 0x43, 0x25, 0x2c, 0x55, 0x6b, 0x10,
+	0x12, 0x17, 0x6b, 0xb2, 0x3b, 0xdd, 0x8e, 0xf0, 0xce, 0xac, 0x66, 0xc6, 0x69, 0x72, 0x43, 0x1c,
+	0xe1, 0xc2, 0x9f, 0xc1, 0x31, 0x42, 0x20, 0x8e, 0x1c, 0xe0, 0xd0, 0x63, 0xc5, 0x89, 0x13, 0x42,
+	0xc9, 0x21, 0xff, 0x06, 0xda, 0x99, 0xd9, 0x4d, 0x32, 0xf6, 0x9a, 0x20, 0x51, 0x71, 0xb1, 0xfc,
+	0xde, 0xfb, 0xe6, 0xbd, 0xef, 0x7b, 0x6f, 0xe7, 0xed, 0x42, 0x33, 0x1d, 0x47, 0x9c, 0xb2, 0xae,
+	0x24, 0xe2, 0x80, 0x08, 0xc5, 0xbf, 0x24, 0xac, 0x7b, 0xb0, 0xd3, 0x55, 0x87, 0x9d, 0x4c, 0x70,
+	0xc5, 0xd1, 0xcb, 0x26, 0xde, 0xb9, 0x10, 0xef, 0x1c, 0xec, 0x04, 0x6b, 0x38, 0xa5, 0x8c, 0x77,
+	0xf5, 0xaf, 0x41, 0x06, 0xb7, 0x22, 0x2e, 0x53, 0x2e, 0xbb, 0xa9, 0x4c, 0xf2, 0x0c, 0xa9, 0x4c,
+	0x6c, 0xe0, 0xb6, 0x09, 0x0c, 0xb5, 0xd5, 0x35, 0x86, 0x0d, 0xad, 0x27, 0x3c, 0xe1, 0xc6, 0x9f,
+	0xff, 0xb3, 0xde, 0xd6, 0x74, 0x4e, 0x19, 0x16, 0x38, 0x2d, 0x4e, 0xb6, 0xa7, 0x63, 0x8c, 0x39,
+	0x34, 0x3c, 0x35, 0xb2, 0xf5, 0x9b, 0x07, 0x37, 0xfa, 0x32, 0xf9, 0x2c, 0x8b, 0xb1, 0x22, 0x8f,
+	0x74, 0x0e, 0xf4, 0x0e, 0x34, 0xf0, 0x58, 0x3d, 0xe1, 0x82, 0xaa, 0x23, 0xdf, 0xdb, 0xf2, 0xda,
+	0x8d, 0x3d, 0xff, 0xf7, 0x1f, 0xef, 0xad, 0x5b, 0x72, 0x1f, 0xc6, 0xb1, 0x20, 0x52, 0x0e, 0x94,
+	0xa0, 0x2c, 0x09, 0xcf, 0xa1, 0xe8, 0x03, 0xa8, 0x1b, 0x16, 0xfe, 0xfc, 0x96, 0xd7, 0x5e, 0xee,
+	0xdd, 0xed, 0x4c, 0x6d, 0x4f, 0xc7, 0x94, 0xd9, 0x6b, 0x3c, 0xfb, 0xf3, 0x95, 0xb9, 0xef, 0xcf,
+	0x8e, 0xb7, 0xbd, 0xd0, 0x9e, 0xdb, 0x7d, 0xf7, 0xeb, 0xb3, 0xe3, 0xed, 0xf3, 0x8c, 0xdf, 0x9c,
+	0x1d, 0x6f, 0xbf, 0x6a, 0xa5, 0x1c, 0x5e, 0x12, 0xe3, 0x50, 0x6e, 0xdd, 0x86, 0x5b, 0x8e, 0x2b,
+	0x24, 0x32, 0xe3, 0x4c, 0x92, 0xd6, 0x4f, 0x0b, 0xb0, 0xde, 0x97, 0xc9, 0x47, 0x82, 0x60, 0x45,
+	0x06, 0x3a, 0xc7, 0xa7, 0x79, 0x0e, 0xd4, 0x83, 0x6b, 0x51, 0xee, 0xe4, 0xe2, 0x1f, 0x45, 0x16,
+	0x40, 0x74, 0x07, 0x1a, 0xb6, 0x89, 0x34, 0xd6, 0x2a, 0x17, 0xc3, 0x25, 0xe3, 0x78, 0x18, 0x23,
+	0x04, 0x8b, 0x0c, 0xa7, 0xc4, 0x5f, 0xc8, 0xb3, 0x85, 0xfa, 0x3f, 0xda, 0x80, 0xba, 0x3c, 0x4a,
+	0xf7, 0xf9, 0xc8, 0x5f, 0xd4, 0x5e, 0x6b, 0xa1, 0x00, 0x96, 0xe4, 0x78, 0x3f, 0x26, 0x8c, 0xa7,
+	0x7e, 0x4d, 0x47, 0x4a, 0x3b, 0x8f, 0xc5, 0x24, 0xa2, 0x29, 0x1e, 0x49, 0xbf, 0xbe, 0xe5, 0xb5,
+	0xaf, 0x87, 0xa5, 0x8d, 0xee, 0x02, 0xa4, 0xf8, 0x70, 0x28, 0xc7, 0x59, 0x36, 0x3a, 0xf2, 0xaf,
+	0xe9, 0x93, 0x8d, 0x14, 0x1f, 0x0e, 0xb4, 0x03, 0xbd, 0x06, 0xab, 0x94, 0x51, 0x45, 0xf1, 0xa8,
+	0x80, 0x2c, 0x69, 0xc8, 0x75, 0xeb, 0xb5, 0xb0, 0x8f, 0x61, 0xc5, 0x84, 0x87, 0x29, 0x8f, 0xc9,
+	0xc8, 0x6f, 0x6c, 0x79, 0xed, 0xd5, 0x5e, 0xab, 0x62, 0x5e, 0xe6, 0x50, 0x3f, 0x47, 0x86, 0xcb,
+	0xf2, 0xdc, 0xd0, 0x64, 0x28, 0x53, 0xc3, 0x11, 0x4d, 0xa9, 0xf2, 0xc1, 0x92, 0xa1, 0x4c, 0x7d,
+	0x92, 0x3b, 0x50, 0x07, 0x6e, 0xea, 0x70, 0x46, 0x04, 0xe5, 0xf1, 0x50, 0x92, 0x88, 0xb3, 0x58,
+	0xfa, 0xcb, 0xba, 0x6d, 0x6b, 0x79, 0xe8, 0x91, 0x8e, 0x0c, 0x4c, 0x60, 0x77, 0x25, 0x9f, 0x7e,
+	0xd1, 0xea, 0xd6, 0x03, 0xd8, 0x9c, 0x36, 0xb6, 0x62, 0xae, 0x68, 0x1d, 0x6a, 0xa6, 0x7d, 0x7a,
+	0x78, 0xa1, 0x31, 0x5a, 0xbf, 0x7a, 0x80, 0xfa, 0x32, 0xe9, 0x53, 0xa6, 0x5e, 0xe8, 0xac, 0x37,
+	0xa0, 0x8e, 0x53, 0x3e, 0x66, 0xca, 0x4e, 0xdb, 0x5a, 0xf9, 0xdd, 0x11, 0x24, 0xa2, 0x19, 0x25,
+	0x4c, 0x99, 0x91, 0xcf, 0xba, 0x3b, 0x25, 0xd4, 0xd1, 0xbe, 0x09, 0xc1, 0xa4, 0x88, 0xf2, 0x89,
+	0xfe, 0xd6, 0x68, 0xdc, 0x1b, 0x0b, 0xf6, 0x7f, 0x68, 0x9c, 0xca, 0xd5, 0x21, 0x53, 0x72, 0xfd,
+	0xd9, 0x70, 0x1d, 0x10, 0x15, 0x92, 0xa7, 0x58, 0xc4, 0x9f, 0xe3, 0xd1, 0x88, 0xa8, 0x17, 0xc2,
+	0xf5, 0xa9, 0x4e, 0x5d, 0x70, 0x35, 0xd6, 0xee, 0x7b, 0x17, 0xb9, 0xe6, 0xfb, 0xe4, 0x8d, 0xaa,
+	0x7d, 0xe2, 0x50, 0xb4, 0xba, 0x1c, 0x6f, 0xa9, 0xeb, 0x97, 0x79, 0xb8, 0xd9, 0x97, 0xc9, 0x43,
+	0x29, 0xc7, 0xc4, 0x2a, 0xce, 0x51, 0xff, 0xbd, 0xb0, 0xb7, 0x2f, 0x0b, 0x9b, 0x91, 0xcf, 0xe2,
+	0xd0, 0x26, 0x34, 0xa2, 0x27, 0x58, 0xe0, 0x48, 0x11, 0x61, 0xb7, 0xce, 0xb9, 0xe3, 0xc2, 0x50,
+	0x6b, 0x97, 0x1e, 0xdc, 0x0d, 0xa8, 0x0b, 0x82, 0x25, 0x67, 0x7a, 0xe5, 0x34, 0x42, 0x6b, 0xe5,
+	0xd9, 0x04, 0x79, 0x4c, 0x04, 0x61, 0x11, 0x29, 0xf6, 0x4d, 0xe9, 0xd8, 0x7d, 0xdf, 0x6d, 0x6f,
+	0xbb, 0xaa, 0xbd, 0x6e, 0xa7, 0x5a, 0xf7, 0xe0, 0xce, 0x14, 0x77, 0x79, 0xbd, 0x57, 0x61, 0x9e,
+	0xc6, 0xba, 0x87, 0x8b, 0xe1, 0x3c, 0x8d, 0x7b, 0x3f, 0xd4, 0x60, 0xa1, 0x2f, 0x13, 0xf4, 0x18,
+	0x56, 0x2e, 0xbd, 0xac, 0x5e, 0xaf, 0x58, 0x5a, 0xce, 0xeb, 0x20, 0xe8, 0x5c, 0x0d, 0x57, 0xd6,
+	0x1f, 0xc3, 0xda, 0xe4, 0x2b, 0xe3, 0xad, 0xea, 0x24, 0x13, 0xe0, 0xe0, 0xfe, 0xbf, 0x00, 0x97,
+	0x65, 0x39, 0xdc, 0x70, 0x77, 0xd7, 0x9b, 0xd5, 0x79, 0x1c, 0x68, 0xb0, 0x73, 0x65, 0xe8, 0xc5,
+	0x82, 0xee, 0x22, 0x99, 0x51, 0xd0, 0x81, 0xce, 0x2a, 0x58, 0xb1, 0x11, 0xf2, 0x82, 0xee, 0x36,
+	0x98, 0x51, 0xd0, 0x81, 0xce, 0x2a, 0x58, 0x71, 0x55, 0x91, 0x80, 0x97, 0x26, 0xae, 0xe9, 0x76,
+	0x75, 0x1a, 0x17, 0x1b, 0xf4, 0xae, 0x8e, 0x2d, 0x6a, 0x06, 0xb5, 0xaf, 0xf2, 0xef, 0x9a, 0xbd,
+	0x07, 0xcf, 0x4e, 0x9a, 0xde, 0xf3, 0x93, 0xa6, 0xf7, 0xd7, 0x49, 0xd3, 0xfb, 0xee, 0xb4, 0x39,
+	0xf7, 0xfc, 0xb4, 0x39, 0xf7, 0xc7, 0x69, 0x73, 0xee, 0x8b, 0x60, 0xea, 0x3d, 0x51, 0x47, 0x19,
+	0x91, 0xfb, 0x75, 0xfd, 0x69, 0x76, 0xff, 0xef, 0x00, 0x00, 0x00, 0xff, 0xff, 0x20, 0x4b, 0x83,
+	0x1b, 0x7e, 0x0a, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -567,6 +818,10 @@ type MsgClient interface {
 	CreateServerToken(ctx context.Context, in *MsgCreateServerToken, opts ...grpc.CallOption) (*MsgCreateServerTokenResponse, error)
 	MintServerToken(ctx context.Context, in *MsgMintServerToken, opts ...grpc.CallOption) (*MsgMintServerTokenResponse, error)
 	BurnServerToken(ctx context.Context, in *MsgBurnServerToken, opts ...grpc.CallOption) (*MsgBurnServerTokenResponse, error)
+	// SetRewardWallet lets a server owner choose the wallet that pays rewards.
+	SetRewardWallet(ctx context.Context, in *MsgSetRewardWallet, opts ...grpc.CallOption) (*MsgSetRewardWalletResponse, error)
+	// IssueTokenReward pays a reward with the server token.
+	IssueTokenReward(ctx context.Context, in *MsgIssueTokenReward, opts ...grpc.CallOption) (*MsgIssueTokenRewardResponse, error)
 }
 
 type msgClient struct {
@@ -613,12 +868,34 @@ func (c *msgClient) BurnServerToken(ctx context.Context, in *MsgBurnServerToken,
 	return out, nil
 }
 
+func (c *msgClient) SetRewardWallet(ctx context.Context, in *MsgSetRewardWallet, opts ...grpc.CallOption) (*MsgSetRewardWalletResponse, error) {
+	out := new(MsgSetRewardWalletResponse)
+	err := c.cc.Invoke(ctx, "/mucoin.servertoken.v1.Msg/SetRewardWallet", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) IssueTokenReward(ctx context.Context, in *MsgIssueTokenReward, opts ...grpc.CallOption) (*MsgIssueTokenRewardResponse, error) {
+	out := new(MsgIssueTokenRewardResponse)
+	err := c.cc.Invoke(ctx, "/mucoin.servertoken.v1.Msg/IssueTokenReward", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MsgServer is the server API for Msg service.
 type MsgServer interface {
 	UpdateParams(context.Context, *MsgUpdateParams) (*MsgUpdateParamsResponse, error)
 	CreateServerToken(context.Context, *MsgCreateServerToken) (*MsgCreateServerTokenResponse, error)
 	MintServerToken(context.Context, *MsgMintServerToken) (*MsgMintServerTokenResponse, error)
 	BurnServerToken(context.Context, *MsgBurnServerToken) (*MsgBurnServerTokenResponse, error)
+	// SetRewardWallet lets a server owner choose the wallet that pays rewards.
+	SetRewardWallet(context.Context, *MsgSetRewardWallet) (*MsgSetRewardWalletResponse, error)
+	// IssueTokenReward pays a reward with the server token.
+	IssueTokenReward(context.Context, *MsgIssueTokenReward) (*MsgIssueTokenRewardResponse, error)
 }
 
 // UnimplementedMsgServer can be embedded to have forward compatible implementations.
@@ -636,6 +913,12 @@ func (*UnimplementedMsgServer) MintServerToken(ctx context.Context, req *MsgMint
 }
 func (*UnimplementedMsgServer) BurnServerToken(ctx context.Context, req *MsgBurnServerToken) (*MsgBurnServerTokenResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BurnServerToken not implemented")
+}
+func (*UnimplementedMsgServer) SetRewardWallet(ctx context.Context, req *MsgSetRewardWallet) (*MsgSetRewardWalletResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetRewardWallet not implemented")
+}
+func (*UnimplementedMsgServer) IssueTokenReward(ctx context.Context, req *MsgIssueTokenReward) (*MsgIssueTokenRewardResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method IssueTokenReward not implemented")
 }
 
 func RegisterMsgServer(s grpc1.Server, srv MsgServer) {
@@ -714,6 +997,42 @@ func _Msg_BurnServerToken_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_SetRewardWallet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgSetRewardWallet)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).SetRewardWallet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mucoin.servertoken.v1.Msg/SetRewardWallet",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).SetRewardWallet(ctx, req.(*MsgSetRewardWallet))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_IssueTokenReward_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgIssueTokenReward)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).IssueTokenReward(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mucoin.servertoken.v1.Msg/IssueTokenReward",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).IssueTokenReward(ctx, req.(*MsgIssueTokenReward))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Msg_serviceDesc = _Msg_serviceDesc
 var _Msg_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "mucoin.servertoken.v1.Msg",
@@ -734,6 +1053,14 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BurnServerToken",
 			Handler:    _Msg_BurnServerToken_Handler,
+		},
+		{
+			MethodName: "SetRewardWallet",
+			Handler:    _Msg_SetRewardWallet_Handler,
+		},
+		{
+			MethodName: "IssueTokenReward",
+			Handler:    _Msg_IssueTokenReward_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -1062,6 +1389,169 @@ func (m *MsgBurnServerTokenResponse) MarshalToSizedBuffer(dAtA []byte) (int, err
 	return len(dAtA) - i, nil
 }
 
+func (m *MsgSetRewardWallet) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgSetRewardWallet) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgSetRewardWallet) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Wallet) > 0 {
+		i -= len(m.Wallet)
+		copy(dAtA[i:], m.Wallet)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Wallet)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if m.ServerId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.ServerId))
+		i--
+		dAtA[i] = 0x10
+	}
+	if len(m.Creator) > 0 {
+		i -= len(m.Creator)
+		copy(dAtA[i:], m.Creator)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Creator)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgSetRewardWalletResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgSetRewardWalletResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgSetRewardWalletResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgIssueTokenReward) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgIssueTokenReward) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgIssueTokenReward) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Reference) > 0 {
+		i -= len(m.Reference)
+		copy(dAtA[i:], m.Reference)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Reference)))
+		i--
+		dAtA[i] = 0x3a
+	}
+	if len(m.Reason) > 0 {
+		i -= len(m.Reason)
+		copy(dAtA[i:], m.Reason)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Reason)))
+		i--
+		dAtA[i] = 0x32
+	}
+	if len(m.Amount) > 0 {
+		i -= len(m.Amount)
+		copy(dAtA[i:], m.Amount)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Amount)))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if len(m.Character) > 0 {
+		i -= len(m.Character)
+		copy(dAtA[i:], m.Character)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Character)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if len(m.Wallet) > 0 {
+		i -= len(m.Wallet)
+		copy(dAtA[i:], m.Wallet)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Wallet)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if m.ServerId != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.ServerId))
+		i--
+		dAtA[i] = 0x10
+	}
+	if len(m.Creator) > 0 {
+		i -= len(m.Creator)
+		copy(dAtA[i:], m.Creator)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Creator)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgIssueTokenRewardResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgIssueTokenRewardResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgIssueTokenRewardResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Id != 0 {
+		i = encodeVarintTx(dAtA, i, uint64(m.Id))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintTx(dAtA []byte, offset int, v uint64) int {
 	offset -= sovTx(v)
 	base := offset
@@ -1218,6 +1708,83 @@ func (m *MsgBurnServerTokenResponse) Size() (n int) {
 	}
 	var l int
 	_ = l
+	return n
+}
+
+func (m *MsgSetRewardWallet) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Creator)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	if m.ServerId != 0 {
+		n += 1 + sovTx(uint64(m.ServerId))
+	}
+	l = len(m.Wallet)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgSetRewardWalletResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgIssueTokenReward) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Creator)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	if m.ServerId != 0 {
+		n += 1 + sovTx(uint64(m.ServerId))
+	}
+	l = len(m.Wallet)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.Character)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.Amount)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.Reason)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.Reference)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgIssueTokenRewardResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Id != 0 {
+		n += 1 + sovTx(uint64(m.Id))
+	}
 	return n
 }
 
@@ -2201,6 +2768,519 @@ func (m *MsgBurnServerTokenResponse) Unmarshal(dAtA []byte) error {
 			return fmt.Errorf("proto: MsgBurnServerTokenResponse: illegal tag %d (wire type %d)", fieldNum, wire)
 		}
 		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgSetRewardWallet) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgSetRewardWallet: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgSetRewardWallet: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Creator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Creator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ServerId", wireType)
+			}
+			m.ServerId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.ServerId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Wallet", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Wallet = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgSetRewardWalletResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgSetRewardWalletResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgSetRewardWalletResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgIssueTokenReward) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgIssueTokenReward: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgIssueTokenReward: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Creator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Creator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ServerId", wireType)
+			}
+			m.ServerId = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.ServerId |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Wallet", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Wallet = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Character", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Character = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Amount", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Amount = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 6:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Reason", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Reason = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 7:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Reference", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Reference = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgIssueTokenRewardResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgIssueTokenRewardResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgIssueTokenRewardResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			m.Id = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Id |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipTx(dAtA[iNdEx:])

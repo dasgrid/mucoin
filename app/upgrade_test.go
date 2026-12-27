@@ -10,220 +10,51 @@ import (
 	"github.com/cosmos/cosmos-sdk/baseapp"
 	"github.com/cosmos/cosmos-sdk/client/flags"
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	"github.com/cosmos/cosmos-sdk/x/feegrant"
 	"github.com/stretchr/testify/require"
 
-	servermoduletypes "mucoin/x/server/types"
+	mucoinmoduletypes "mucoin/x/mucoin/types"
 	servertokenmoduletypes "mucoin/x/servertoken/types"
-	swapmoduletypes "mucoin/x/swap/types"
 )
 
-func TestUpgradeInitializesServerTokenAndSwapModules(t *testing.T) {
+// TestUpgradeV0110 runs the handler over the module versions of v0.10.0.
+func TestUpgradeV0110(t *testing.T) {
 	db := dbm.NewMemDB()
-
-	t.Cleanup(func() {
-		require.NoError(t, db.Close())
-	})
+	t.Cleanup(func() { require.NoError(t, db.Close()) })
 
 	appOptions := make(simtestutil.AppOptionsMap)
 	appOptions[flags.FlagHome] = t.TempDir()
+	testApp := New(log.NewNopLogger(), db, true, appOptions, baseapp.SetChainID("mucoin-upgrade-test"))
+	ctx := testApp.NewContextLegacy(true, cmtproto.Header{Height: 1, Time: time.Unix(1, 0)})
 
-	testApp := New(
-		log.NewNopLogger(),
-		db,
-		true,
-		appOptions,
-		baseapp.SetChainID("mucoin-upgrade-test"),
-	)
-
-	ctx := testApp.NewContextLegacy(
-		true,
-		cmtproto.Header{
-			Height: 1,
-			Time:   time.Unix(1, 0),
-		},
-	)
-
-	// Reproduce the current mainnet x/server state:
-	// the module already exists and contains no servers,
-	// but its next server ID is historically stored as 0.
-	require.NoError(
-		t,
-		testApp.ServerKeeper.Params.Set(
-			ctx,
-			servermoduletypes.DefaultParams(),
-		),
-	)
-
-	require.NoError(
-		t,
-		testApp.ServerKeeper.ServerSeq.Set(ctx, 0),
-	)
-
-	serverSeqBefore, err := testApp.ServerKeeper.ServerSeq.Peek(ctx)
+	issuer, err := testApp.AuthKeeper.AddressCodec().BytesToString(authtypes.NewModuleAddress("issuer"))
 	require.NoError(t, err)
-	require.Equal(t, uint64(0), serverSeqBefore)
-
-	serverGenesisBefore, err := testApp.ServerKeeper.ExportGenesis(ctx)
-	require.NoError(t, err)
-	require.Empty(t, serverGenesisBefore.ServerList)
-	require.Equal(t, uint64(0), serverGenesisBefore.ServerCount)
+	require.NoError(t, testApp.MucoinKeeper.Params.Set(ctx, mucoinmoduletypes.Params{RewardIssuer: issuer}))
+	require.NoError(t, testApp.MucoinKeeper.RewardSeq.Set(ctx, 10778))
 
 	fromVM := testApp.ModuleManager.GetVersionMap()
+	require.Equal(t, uint64(3), fromVM[feegrant.ModuleName])
+	require.Equal(t, uint64(2), fromVM[mucoinmoduletypes.ModuleName])
+	fromVM[feegrant.ModuleName] = 2
+	fromVM[mucoinmoduletypes.ModuleName] = 1
 
-	// Mainnet already has x/server.
-	serverVersionBefore, ok := fromVM[servermoduletypes.ModuleName]
-	require.True(t, ok)
-
-	// x/servertoken and x/swap are both new in server-token-swap-v1.
-	delete(fromVM, servertokenmoduletypes.ModuleName)
-	delete(fromVM, swapmoduletypes.ModuleName)
-
-	require.NotContains(
-		t,
-		fromVM,
-		servertokenmoduletypes.ModuleName,
-	)
-
-	require.NotContains(
-		t,
-		fromVM,
-		swapmoduletypes.ModuleName,
-	)
-
-	updatedVM, err := testApp.runServerTokenSwapUpgrade(
-		ctx,
-		fromVM,
-	)
+	require.True(t, testApp.UpgradeKeeper.HasHandler(UpgradeName))
+	updatedVM, err := testApp.ModuleManager.RunMigrations(ctx, testApp.Configurator(), fromVM)
 	require.NoError(t, err)
+	require.Equal(t, uint64(3), updatedVM[feegrant.ModuleName])
+	require.Equal(t, uint64(2), updatedVM[mucoinmoduletypes.ModuleName])
 
-	// x/server remains at its existing consensus version.
-	serverVersionAfter, ok := updatedVM[servermoduletypes.ModuleName]
-	require.True(t, ok)
-	require.Equal(
-		t,
-		serverVersionBefore,
-		serverVersionAfter,
-	)
-
-	// Both new modules initialize at version 1.
-	serverTokenVersion, ok := updatedVM[servertokenmoduletypes.ModuleName]
-	require.True(t, ok)
-	require.Equal(t, uint64(1), serverTokenVersion)
-
-	swapVersion, ok := updatedVM[swapmoduletypes.ModuleName]
-	require.True(t, ok)
-	require.Equal(t, uint64(1), swapVersion)
-
-	// The historical empty x/server state is normalized.
-	serverSeqAfter, err := testApp.ServerKeeper.ServerSeq.Peek(ctx)
+	params, err := testApp.MucoinKeeper.Params.Get(ctx)
 	require.NoError(t, err)
-	require.Equal(t, uint64(1), serverSeqAfter)
+	require.Equal(t, mucoinmoduletypes.NewParams(issuer), params)
 
-	serverGenesisAfter, err := testApp.ServerKeeper.ExportGenesis(ctx)
+	// Existing state is untouched and token rewards start empty.
+	next, err := testApp.MucoinKeeper.RewardSeq.Peek(ctx)
 	require.NoError(t, err)
-	require.Empty(t, serverGenesisAfter.ServerList)
-	require.Equal(t, uint64(1), serverGenesisAfter.ServerCount)
-
-	// ServerToken must be initialized with its expected defaults.
-	serverTokenParams, err := testApp.ServerTokenKeeper.Params.Get(ctx)
+	require.Equal(t, uint64(10778), next)
+	count, err := testApp.ServerTokenKeeper.TokenRewardSeq.Peek(ctx)
 	require.NoError(t, err)
-
-	require.Equal(
-		t,
-		servertokenmoduletypes.DefaultMaxDecimals,
-		serverTokenParams.MaxDecimals,
-	)
-
-	require.Equal(
-		t,
-		"0",
-		serverTokenParams.TokenCreationFee,
-	)
-
-	serverTokenGenesis, err := testApp.ServerTokenKeeper.ExportGenesis(ctx)
-	require.NoError(t, err)
-	require.Empty(t, serverTokenGenesis.TokenList)
-
-	// Swap must also be initialized.
-	swapParams, err := testApp.SwapKeeper.Params.Get(ctx)
-	require.NoError(t, err)
-
-	require.Equal(
-		t,
-		swapmoduletypes.DefaultSwapFeeBps,
-		swapParams.SwapFeeBps,
-	)
-
-	require.Equal(
-		t,
-		swapmoduletypes.DefaultProtocolFeeBps,
-		swapParams.ProtocolFeeBps,
-	)
-}
-
-func TestUpgradeRejectsZeroServerSequenceWhenServersExist(t *testing.T) {
-	db := dbm.NewMemDB()
-
-	t.Cleanup(func() {
-		require.NoError(t, db.Close())
-	})
-
-	appOptions := make(simtestutil.AppOptionsMap)
-	appOptions[flags.FlagHome] = t.TempDir()
-
-	testApp := New(
-		log.NewNopLogger(),
-		db,
-		true,
-		appOptions,
-		baseapp.SetChainID("mucoin-upgrade-test"),
-	)
-
-	ctx := testApp.NewContextLegacy(
-		true,
-		cmtproto.Header{
-			Height: 1,
-			Time:   time.Unix(1, 0),
-		},
-	)
-
-	require.NoError(
-		t,
-		testApp.ServerKeeper.ServerSeq.Set(ctx, 0),
-	)
-
-	// Construct an intentionally inconsistent state.
-	require.NoError(
-		t,
-		testApp.ServerKeeper.Server.Set(
-			ctx,
-			1,
-			servermoduletypes.Server{
-				Id:   1,
-				Name: "InvalidHistoricalServer",
-			},
-		),
-	)
-
-	fromVM := testApp.ModuleManager.GetVersionMap()
-
-	delete(fromVM, servertokenmoduletypes.ModuleName)
-	delete(fromVM, swapmoduletypes.ModuleName)
-
-	_, err := testApp.runServerTokenSwapUpgrade(
-		ctx,
-		fromVM,
-	)
-
-	require.Error(t, err)
-	require.ErrorContains(
-		t,
-		err,
-		"server sequence is 0 while servers already exist",
-	)
-
-	// A rejected state must not be silently modified.
-	serverSeq, seqErr := testApp.ServerKeeper.ServerSeq.Peek(ctx)
-	require.NoError(t, seqErr)
-	require.Equal(t, uint64(0), serverSeq)
+	require.Zero(t, count)
+	require.Contains(t, updatedVM, servertokenmoduletypes.ModuleName)
 }
