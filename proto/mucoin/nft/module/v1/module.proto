@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package mucoin.nft.module.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "mucoin/x/nft/types";
+
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "mucoin/x/nft"
+  };
+
+  // Address authorized to update module parameters.
+  // If empty, it defaults to the governance module account.
+  string authority = 1;
+}

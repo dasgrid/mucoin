@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package mucoin.nft.v1;
+
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "mucoin/x/nft/types";
+
+message Params {
+  // Network fee for sales in umuc, in basis points (100 = 1%). It goes to the
+  // reward pool. Sales in a server token pay no network fee.
+  uint32 market_fee_bps = 1;
+
+  // Largest royalty a server can choose for a collection, in basis points.
+  uint32 max_royalty_bps = 2;
+}
+
+// Collection groups the NFTs issued by one MU server.
+message Collection {
+  uint64 id = 1;
+  uint64 server_id = 2;
+  string name = 3;
+  string description = 4;
+
+  // Largest number of NFTs that can ever be issued. Zero means unlimited.
+  // It cannot be changed.
+  uint64 max_supply = 5;
+
+  // NFTs issued so far, including the redeemed ones.
+  uint64 minted = 6;
+  uint64 redeemed = 7;
+
+  // Share of every sale for the server owner. It cannot be changed.
+  uint32 royalty_bps = 8;
+
+  // True when each NFT represents a game item that can be claimed back.
+  bool redeemable = 9;
+
+  // True while the server does not accept new NFTs in the collection.
+  bool paused = 10;
+
+  uint64 created_height = 11;
+}
+
+enum NftStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  NFT_STATUS_UNSPECIFIED = 0;
+  // In the wallet of its owner.
+  NFT_STATUS_OWNED = 1;
+  // For sale. It cannot be transferred or redeemed.
+  NFT_STATUS_LISTED = 2;
+  // The owner asked for the game item and the server has not answered yet.
+  NFT_STATUS_REDEEMING = 3;
+  // The server took the NFT back. Final.
+  NFT_STATUS_REDEEMED = 4;
+}
+
+message Attribute {
+  string key = 1;
+  string value = 2;
+}
+
+message Nft {
+  uint64 id = 1;
+  uint64 collection_id = 2;
+  uint64 server_id = 3;
+
+  // Position within the collection, starting at 1.
+  uint64 edition = 4;
+
+  string owner = 5 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  NftStatus status = 6;
+
+  string name = 7;
+  string image_uri = 8;
+
+  // SHA-256 of the image, in lowercase hexadecimal.
+  string image_hash = 9;
+
+  repeated Attribute attributes = 10 [(gogoproto.nullable) = false];
+
+  // Serial number of the game item. Only one live NFT can use it per server.
+  string item_serial = 11;
+
+  // Identifier chosen by the server. Unique per server forever.
+  string reference = 12;
+
+  // Character that receives the item while the NFT is being redeemed.
+  string redeem_character = 13;
+
+  uint64 created_height = 14;
+  int64 created_at = 15;
+}
+
+message Listing {
+  uint64 nft_id = 1;
+  uint64 server_id = 2;
+  string seller = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string price = 4;
+  // umuc or the token of the server that issued the NFT.
+  string denom = 5;
+  uint64 created_height = 6;
+}
+
+// ServerIssuer is the wallet a server owner authorized to issue NFTs.
+message ServerIssuer {
+  uint64 server_id = 1;
+  string wallet = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}

@@ -45,6 +45,8 @@ import (
 
 	"mucoin/docs"
 	mucoinmodulekeeper "mucoin/x/mucoin/keeper"
+	nftmodulekeeper "mucoin/x/nft/keeper"
+	nftmoduletypes "mucoin/x/nft/types"
 	servermodulekeeper "mucoin/x/server/keeper"
 	servertokenmodulekeeper "mucoin/x/servertoken/keeper"
 	swapmodulekeeper "mucoin/x/swap/keeper"
@@ -107,6 +109,7 @@ type App struct {
 	ServerKeeper      servermodulekeeper.Keeper
 	ServerTokenKeeper servertokenmodulekeeper.Keeper
 	SwapKeeper        swapmodulekeeper.Keeper
+	NftKeeper         nftmodulekeeper.Keeper
 }
 
 func init() {
@@ -188,6 +191,7 @@ func New(
 		&app.ServerKeeper,
 		&app.ServerTokenKeeper,
 		&app.SwapKeeper,
+		&app.NftKeeper,
 	); err != nil {
 		panic(err)
 	}
@@ -204,14 +208,26 @@ func New(
 		panic(err)
 	}
 
-	// v0.11.0 adds no stores: it only runs the module migrations
-	// (x/feegrant 2 to 3 and x/mucoin 1 to 2).
+	// v0.11.0 runs the module migrations (x/feegrant 2 to 3 and x/mucoin 1 to
+	// 2) and starts x/nft with its default genesis.
 	app.UpgradeKeeper.SetUpgradeHandler(
 		UpgradeName,
 		func(ctx context.Context, _ upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
 			return app.ModuleManager.RunMigrations(ctx, app.Configurator(), fromVM)
 		},
 	)
+
+	// Add the nft store at the scheduled upgrade height.
+	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
+	if err != nil {
+		panic(err)
+	}
+	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
+		app.SetStoreLoader(upgradetypes.UpgradeStoreLoader(
+			upgradeInfo.Height,
+			&storetypes.StoreUpgrades{Added: []string{nftmoduletypes.StoreKey}},
+		))
+	}
 
 	/****  Module Options ****/
 

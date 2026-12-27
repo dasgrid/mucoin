@@ -1,0 +1,216 @@
+syntax = "proto3";
+
+package mucoin.nft.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "mucoin/nft/v1/nft.proto";
+
+option go_package = "mucoin/x/nft/types";
+
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+
+  // Sets the wallet that issues the NFTs of a server. Empty revokes it.
+  rpc SetIssuer(MsgSetIssuer) returns (MsgSetIssuerResponse);
+
+  // Creates a collection for an active server.
+  rpc CreateCollection(MsgCreateCollection) returns (MsgCreateCollectionResponse);
+
+  // Stops or resumes the issue of new NFTs.
+  rpc SetCollectionPaused(MsgSetCollectionPaused) returns (MsgSetCollectionPausedResponse);
+
+  // Issues an NFT to a wallet.
+  rpc Mint(MsgMint) returns (MsgMintResponse);
+
+  // Gives an NFT to another wallet.
+  rpc Transfer(MsgTransfer) returns (MsgTransferResponse);
+
+  // Puts an NFT up for sale at a fixed price.
+  rpc List(MsgList) returns (MsgListResponse);
+
+  // Withdraws an NFT from sale.
+  rpc CancelListing(MsgCancelListing) returns (MsgCancelListingResponse);
+
+  // Buys an NFT. Price and denom must match the listing.
+  rpc Buy(MsgBuy) returns (MsgBuyResponse);
+
+  // Asks the server for the game item.
+  rpc RequestRedeem(MsgRequestRedeem) returns (MsgRequestRedeemResponse);
+
+  // Withdraws a request the server has not answered.
+  rpc CancelRedeem(MsgCancelRedeem) returns (MsgCancelRedeemResponse);
+
+  // Takes the NFT back. The server delivers the item afterwards.
+  rpc AcceptRedeem(MsgAcceptRedeem) returns (MsgAcceptRedeemResponse);
+
+  // Returns the NFT to its owner.
+  rpc RejectRedeem(MsgRejectRedeem) returns (MsgRejectRedeemResponse);
+}
+
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "mucoin/x/nft/MsgUpdateParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgUpdateParamsResponse {}
+
+message MsgSetIssuer {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgSetIssuer";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 server_id = 2;
+  string wallet = 3;
+}
+
+message MsgSetIssuerResponse {}
+
+message MsgCreateCollection {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgCreateCollection";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 server_id = 2;
+  string name = 3;
+  string description = 4;
+  uint64 max_supply = 5;
+  uint32 royalty_bps = 6;
+  bool redeemable = 7;
+}
+
+message MsgCreateCollectionResponse {
+  uint64 id = 1;
+}
+
+message MsgSetCollectionPaused {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgSetCollectionPaused";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 collection_id = 2;
+  bool paused = 3;
+}
+
+message MsgSetCollectionPausedResponse {}
+
+message MsgMint {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgMint";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 collection_id = 2;
+  string recipient = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string name = 4;
+  string image_uri = 5;
+  string image_hash = 6;
+  repeated Attribute attributes = 7 [(gogoproto.nullable) = false];
+  string item_serial = 8;
+  string reference = 9;
+}
+
+message MsgMintResponse {
+  uint64 id = 1;
+  uint64 edition = 2;
+}
+
+message MsgTransfer {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgTransfer";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+  string recipient = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message MsgTransferResponse {}
+
+message MsgList {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgList";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+  string price = 3;
+  string denom = 4;
+}
+
+message MsgListResponse {}
+
+message MsgCancelListing {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgCancelListing";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+}
+
+message MsgCancelListingResponse {}
+
+message MsgBuy {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgBuy";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+  string price = 3;
+  string denom = 4;
+}
+
+message MsgBuyResponse {
+  string network_fee = 1;
+  string royalty = 2;
+  string seller_amount = 3;
+}
+
+message MsgRequestRedeem {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgRequestRedeem";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+  string character = 3;
+}
+
+message MsgRequestRedeemResponse {}
+
+message MsgCancelRedeem {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgCancelRedeem";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+}
+
+message MsgCancelRedeemResponse {}
+
+message MsgAcceptRedeem {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgAcceptRedeem";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+}
+
+message MsgAcceptRedeemResponse {}
+
+message MsgRejectRedeem {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "mucoin/x/nft/MsgRejectRedeem";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 nft_id = 2;
+  string reason = 3;
+}
+
+message MsgRejectRedeemResponse {}

@@ -3,6 +3,8 @@ package app
 import (
 	_ "mucoin/x/mucoin/module"
 	mucoinmoduletypes "mucoin/x/mucoin/types"
+	_ "mucoin/x/nft/module"
+	nftmoduletypes "mucoin/x/nft/types"
 	_ "mucoin/x/server/module"
 	servermoduletypes "mucoin/x/server/types"
 	_ "mucoin/x/servertoken/module"
@@ -171,7 +173,8 @@ var (
 						mucoinmoduletypes.ModuleName,
 						servermoduletypes.ModuleName,
 						servertokenmoduletypes.ModuleName,
-						swapmoduletypes.ModuleName},
+						swapmoduletypes.ModuleName,
+						nftmoduletypes.ModuleName},
 				}),
 			},
 			{
@@ -271,6 +274,13 @@ var (
 			{
 				Name:   swapmoduletypes.ModuleName,
 				Config: appconfig.WrapAny(&swapmoduletypes.Module{
+					// Authority intentionally left empty.
+					// Empty defaults to the governance module account.
+				}),
+			},
+			{
+				Name:   nftmoduletypes.ModuleName,
+				Config: appconfig.WrapAny(&nftmoduletypes.Module{
 					// Authority intentionally left empty.
 					// Empty defaults to the governance module account.
 				}),

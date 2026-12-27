@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	mucoinmoduletypes "mucoin/x/mucoin/types"
+	nftmoduletypes "mucoin/x/nft/types"
 	servertokenmoduletypes "mucoin/x/servertoken/types"
 )
 
@@ -38,12 +39,19 @@ func TestUpgradeV0110(t *testing.T) {
 	require.Equal(t, uint64(2), fromVM[mucoinmoduletypes.ModuleName])
 	fromVM[feegrant.ModuleName] = 2
 	fromVM[mucoinmoduletypes.ModuleName] = 1
+	delete(fromVM, nftmoduletypes.ModuleName)
 
 	require.True(t, testApp.UpgradeKeeper.HasHandler(UpgradeName))
 	updatedVM, err := testApp.ModuleManager.RunMigrations(ctx, testApp.Configurator(), fromVM)
 	require.NoError(t, err)
 	require.Equal(t, uint64(3), updatedVM[feegrant.ModuleName])
 	require.Equal(t, uint64(2), updatedVM[mucoinmoduletypes.ModuleName])
+
+	// The new module starts empty with its default parameters.
+	require.Equal(t, uint64(1), updatedVM[nftmoduletypes.ModuleName])
+	nftParams, err := testApp.NftKeeper.Params.Get(ctx)
+	require.NoError(t, err)
+	require.Equal(t, nftmoduletypes.DefaultParams(), nftParams)
 
 	params, err := testApp.MucoinKeeper.Params.Get(ctx)
 	require.NoError(t, err)

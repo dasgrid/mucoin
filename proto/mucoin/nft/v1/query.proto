@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package mucoin.nft.v1;
+
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "mucoin/nft/v1/nft.proto";
+
+option go_package = "mucoin/x/nft/types";
+
+service Query {
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/params";
+  }
+
+  rpc Issuer(QueryIssuerRequest) returns (QueryIssuerResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/issuer/{server_id}";
+  }
+
+  rpc Collection(QueryCollectionRequest) returns (QueryCollectionResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/collections/{id}";
+  }
+
+  rpc Collections(QueryCollectionsRequest) returns (QueryCollectionsResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/collections";
+  }
+
+  rpc CollectionsByServer(QueryCollectionsByServerRequest) returns (QueryCollectionsByServerResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/collections/server/{server_id}";
+  }
+
+  rpc Nft(QueryNftRequest) returns (QueryNftResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/nfts/{id}";
+  }
+
+  rpc NftByReference(QueryNftByReferenceRequest) returns (QueryNftByReferenceResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/nfts/server/{server_id}/reference/{reference}";
+  }
+
+  rpc NftsByOwner(QueryNftsByOwnerRequest) returns (QueryNftsByOwnerResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/nfts/owner/{owner}";
+  }
+
+  rpc NftsByCollection(QueryNftsByCollectionRequest) returns (QueryNftsByCollectionResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/nfts/collection/{collection_id}";
+  }
+
+  rpc PendingRedeems(QueryPendingRedeemsRequest) returns (QueryPendingRedeemsResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/redeems/{server_id}";
+  }
+
+  rpc Listings(QueryListingsRequest) returns (QueryListingsResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/listings";
+  }
+
+  rpc ListingsByServer(QueryListingsByServerRequest) returns (QueryListingsByServerResponse) {
+    option (google.api.http).get = "/mucoin/nft/v1/listings/server/{server_id}";
+  }
+}
+
+// ListedNft is an NFT together with its sale.
+message ListedNft {
+  Listing listing = 1 [(gogoproto.nullable) = false];
+  Nft nft = 2 [(gogoproto.nullable) = false];
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryIssuerRequest {
+  uint64 server_id = 1;
+}
+
+message QueryIssuerResponse {
+  string wallet = 1;
+}
+
+message QueryCollectionRequest {
+  uint64 id = 1;
+}
+
+message QueryCollectionResponse {
+  Collection collection = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryCollectionsRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryCollectionsResponse {
+  repeated Collection collections = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryCollectionsByServerRequest {
+  uint64 server_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryCollectionsByServerResponse {
+  repeated Collection collections = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryNftRequest {
+  uint64 id = 1;
+}
+
+message QueryNftResponse {
+  Nft nft = 1 [(gogoproto.nullable) = false];
+  // Set only while the NFT is for sale.
+  Listing listing = 2;
+}
+
+message QueryNftByReferenceRequest {
+  uint64 server_id = 1;
+  string reference = 2;
+}
+
+message QueryNftByReferenceResponse {
+  Nft nft = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryNftsByOwnerRequest {
+  string owner = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryNftsByOwnerResponse {
+  repeated Nft nfts = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryNftsByCollectionRequest {
+  uint64 collection_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryNftsByCollectionResponse {
+  repeated Nft nfts = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryPendingRedeemsRequest {
+  uint64 server_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryPendingRedeemsResponse {
+  repeated Nft nfts = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryListingsRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryListingsResponse {
+  repeated ListedNft listings = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryListingsByServerRequest {
+  uint64 server_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryListingsByServerResponse {
+  repeated ListedNft listings = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}

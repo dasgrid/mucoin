@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package mucoin.nft.v1;
+
+import "gogoproto/gogo.proto";
+import "mucoin/nft/v1/nft.proto";
+
+option go_package = "mucoin/x/nft/types";
+
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false];
+  repeated Collection collections = 2 [(gogoproto.nullable) = false];
+  repeated Nft nfts = 3 [(gogoproto.nullable) = false];
+  repeated Listing listings = 4 [(gogoproto.nullable) = false];
+  repeated ServerIssuer issuers = 5 [(gogoproto.nullable) = false];
+  // Last assigned ids.
+  uint64 collection_count = 6;
+  uint64 nft_count = 7;
+}
