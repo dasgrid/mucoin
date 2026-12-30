@@ -217,16 +217,14 @@ func New(
 		},
 	)
 
-	// Add the nft store at the scheduled upgrade height.
+	// Add the nft store at the scheduled upgrade height. mainnet databases may
+	// hold leftovers of the SDK nft store that existed until rewards-v0.8.0.
 	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
 	if err != nil {
 		panic(err)
 	}
 	if upgradeInfo.Name == UpgradeName && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
-		app.SetStoreLoader(upgradetypes.UpgradeStoreLoader(
-			upgradeInfo.Height,
-			&storetypes.StoreUpgrades{Added: []string{nftmoduletypes.StoreKey}},
-		))
+		app.SetStoreLoader(addedStoresLoader(logger, db, upgradeInfo.Height, nftmoduletypes.StoreKey))
 	}
 
 	/****  Module Options ****/
